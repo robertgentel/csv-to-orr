@@ -1,0 +1,19 @@
+Date,Race ID,Class,Racer ID,Name,Place,Status
+2026-01-03,r1,Open,101,Avery,1,finished
+2026-01-03,r1,Open,102,Sam,2,finished
+2026-01-03,r1,Open,103,Lee,3,finished
+2026-01-10,r2,Open,102,Sam,1,finished
+2026-01-10,r2,Open,101,Avery,2,finished
+2026-01-10,r2,Open,103,Lee,3,finished
+2026-01-17,r3,Open,103,Lee,1,finished
+2026-01-17,r3,Open,102,Sam,2,finished
+2026-01-17,r3,Open,101,Avery,3,finished
+2026-01-24,r4,Open,101,Avery,1,finished
+2026-01-24,r4,Open,103,Lee,2,finished
+2026-01-24,r4,Open,102,Sam,3,finished
+2026-01-31,r5,Open,102,Sam,1,finished
+2026-01-31,r5,Open,103,Lee,2,finished
+2026-01-31,r5,Open,101,Avery,3,finished
+2026-02-07,r6,Open,103,Lee,1,finished
+2026-02-07,r6,Open,101,Avery,2,finished
+2026-02-07,r6,Open,102,Sam,3,finished

@@ -1,0 +1,12 @@
+{
+  "event": "Heat",
+  "title": "Meeting",
+  "date": "Day",
+  "group": "Division",
+  "ref": "Member",
+  "name": "Driver",
+  "position": "Result",
+  "laps": "Laps",
+  "seconds": "Seconds",
+  "points": "Score"
+}

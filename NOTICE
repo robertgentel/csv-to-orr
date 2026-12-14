@@ -1,0 +1,12 @@
+CSV to ORR
+
+The bundled schemas are adapted from Open Race Record by Robert Gentel,
+https://github.com/robertgentel/open-race-record (b2e9efb).
+The race schema permits ID-only events and participants for incomplete archives.
+The season schema is unchanged.
+
+The Fictional Kart League results are adapted from the RaceRank Lab CSV template,
+https://github.com/MadLab/RaceRank-Lab (68221e0).
+Stable racer IDs and race names have been added.
+
+Both source projects are distributed under the Apache License 2.0.

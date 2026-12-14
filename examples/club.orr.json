@@ -1,0 +1,111 @@
+{
+  "orr": "0.4",
+  "kind": "race",
+  "event": {
+    "id": "spring",
+    "name": "Spring Open",
+    "date": "2026-04-12",
+    "sport": "karting"
+  },
+  "participants": [
+    {
+      "id": "p1",
+      "ref": "club:1",
+      "name": "Lane, Casey"
+    },
+    {
+      "id": "p2",
+      "ref": "club:2",
+      "name": "Devon Pike"
+    },
+    {
+      "id": "p3",
+      "ref": "club:3",
+      "name": "Avery Jet"
+    },
+    {
+      "id": "p4",
+      "ref": "club:7",
+      "name": "Rory Vale"
+    },
+    {
+      "id": "p5",
+      "ref": "club:8",
+      "name": "Mina Swift"
+    },
+    {
+      "id": "p6",
+      "ref": "club:9",
+      "name": "Jules Reed"
+    }
+  ],
+  "classes": [
+    {
+      "id": "Open",
+      "name": "Open"
+    },
+    {
+      "id": "Junior",
+      "name": "Junior"
+    }
+  ],
+  "classifications": [
+    {
+      "id": "finish-1",
+      "kind": "finish",
+      "published": false,
+      "class": "Open",
+      "entries": [
+        {
+          "participant": "p1",
+          "position": 1,
+          "lap_count": 10,
+          "total_time": 104.25,
+          "points": 10
+        },
+        {
+          "participant": "p2",
+          "position": 1,
+          "lap_count": 10,
+          "total_time": 104.25,
+          "points": 10
+        },
+        {
+          "participant": "p3",
+          "status": "dnf",
+          "lap_count": 7,
+          "total_time": 80.52,
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "finish-2",
+      "kind": "finish",
+      "published": false,
+      "class": "Junior",
+      "entries": [
+        {
+          "participant": "p4",
+          "position": 1,
+          "lap_count": 8,
+          "total_time": 110.12,
+          "points": 10
+        },
+        {
+          "participant": "p5",
+          "status": "dns",
+          "lap_count": 0,
+          "points": 0
+        },
+        {
+          "participant": "p6",
+          "status": "dq",
+          "lap_count": 9,
+          "total_time": 112,
+          "points": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "name": "csv-to-orr",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "csv-to-orr": "./cli.js"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "fflate": "0.8.4",
+    "papaparse": "5.7.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "description": "Convert CSV and TSV race results to Open Race Record files and season ZIPs in JavaScript, the browser or the terminal.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/robertgentel/csv-to-orr.git"
+  },
+  "homepage": "https://github.com/robertgentel/csv-to-orr#readme",
+  "keywords": [
+    "racing",
+    "csv",
+    "orr",
+    "open-race-record",
+    "timing"
+  ],
+  "main": "./convert.js",
+  "exports": {
+    ".": "./convert.js",
+    "./element": "./dist/csv-to-orr.js",
+    "./standalone": "./dist/index.html",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "convert.js",
+    "cli.js",
+    "schema/",
+    "examples/",
+    "dist/",
+    "NOTICE"
+  ]
+}

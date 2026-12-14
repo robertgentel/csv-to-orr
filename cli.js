@@ -1,0 +1,29 @@
+#!/usr/bin/env node
+import {parseArgs} from "node:util";
+import {readFile,writeFile} from "node:fs/promises";
+import {readCSV,convert,downloadData} from "./convert.js";
+
+try {
+  const {values,positionals}=parseArgs({allowPositionals:true,options:{
+    output:{type:"string",short:"o"},preset:{type:"string"}, "save-preset":{type:"string"},
+    sport:{type:"string"},series:{type:"string"},mode:{type:"string"},help:{type:"boolean",short:"h"}
+  }});
+  if(values.help || !positionals.length) {
+    console.log("csv-to-orr FILE.csv [MORE.csv ...] [-o PATH] [--mode auto|race|season] [--preset FILE] [--save-preset FILE] [--series NAME] [--sport SPORT]");
+    if(!values.help) process.exitCode=1;
+  } else {
+    const preset=values.preset ? JSON.parse(await readFile(values.preset,"utf8")) : null;
+    const tables=await Promise.all(positionals.map(async path=>readCSV(await readFile(path,"utf8"))));
+    const first=tables[0];
+    if(tables.some(t=>JSON.stringify(t.headers)!==JSON.stringify(first.headers))) throw Error("Use identical headers in the same order across files.");
+    const mapping=preset ?? first.mapping;
+    const result=convert({...first,data:tables.flatMap(t=>t.data)},mapping,values);
+    const {name,data}=await downloadData(result,values.mode);
+    const path=values.output??name;
+    const options={flag:"wx",mode:0o600};
+    if(values["save-preset"]) await writeFile(values["save-preset"],JSON.stringify(mapping,null,2)+"\n",options);
+    await writeFile(path,data,options);
+    console.log(result.races.length+" race(s) written to "+path);
+    for(const warning of result.warnings) console.warn(warning);
+  }
+} catch(e) {console.error(e.message);process.exitCode=1;}

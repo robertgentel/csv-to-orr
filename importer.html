@@ -1,0 +1,24 @@
+<style>
+*{box-sizing:border-box}:host{display:block;color:#142e31;font:16px/1.5 system-ui}:host([hidden]){display:none}
+footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+p{margin:5px 0 18px;color:#456064}
+section{background:white;border:1px solid #d7dfdd;border-radius:14px;padding:22px;margin:16px 0}
+h2{font-size:19px;margin:0}small{color:#476563}button,.button,input,select{font:inherit;border-radius:7px;border:1px solid #b3c4c1;background:white;padding:9px 13px;color:inherit;max-width:100%}
+button,.button{cursor:pointer;font-weight:600;font-size:14px}button:hover,.button:hover{border-color:#14675e}button:disabled{opacity:.45;cursor:default}
+.primary{background:#106258;color:white;border-color:#106258}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:15px;margin-top:18px}
+label{font-size:14px;font-weight:600}label input,label select{width:100%;display:block;font-weight:400;margin-top:4px}
+#drop{border:2px dashed #9ab8b2;text-align:center;padding:35px 14px}#drop.active{background:#dfefe6}
+#preview{overflow:auto}table{border-collapse:collapse;font-size:14px;width:100%;text-align:left;margin-top:18px}th,td{white-space:nowrap;border-bottom:1px solid #dee6e4;padding:8px}th{background:#edf4f1}
+#error{color:#9b3618}footer{margin-top:22px}#preset{max-width:210px}#warnings{color:#8a5018}
+</style>
+<section id="drop"><h2>Drop CSV files here</h2><p>One row per entrant, race and class. Use the same headers across files.</p>
+<button class="primary" id="choose">Choose files</button> <input hidden multiple id="files" type="file" accept=".csv,.tsv">
+<button id="sample">Try 16 kart races</button> <button id="sample-download">Download sample CSV</button></section>
+<div id="editor" hidden>
+<section><div class="row"><h2 id="summary"></h2><small>First five rows</small></div><div id="preview"></div></section>
+<section><div class="row"><h2>Match columns</h2><div><button id="load">Load preset</button> <input id="preset" type="file" accept=".json" hidden><button id="save">Save preset</button></div></div>
+<p>Choose a stable racer ID to link competitors across races. Use a race ID for multiple races on one day.</p>
+<div id="mapping" class="grid"></div></section>
+<section><h2>Export settings</h2><div class="grid"><label>Series name<input id="series" value="CSV import"></label><label>Sport (optional)<input id="sport" placeholder="e.g. karting"></label><label>Format<select id="mode"><option value="auto">Automatic</option><option value="race">Single race JSON</option><option value="season">Season ZIP</option></select></label></div>
+<footer><strong id="result"></strong><div class="row"><button id="export" class="primary">Download</button><button class="primary" id="use" hidden></button></div></footer><div id="warnings"></div></section></div>
+<p role="alert" id="error"></p>
