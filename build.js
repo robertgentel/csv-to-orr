@@ -4,7 +4,7 @@ import {readFile,writeFile,mkdir} from "node:fs/promises";
 const bundle=await build({entryPoints:["app.js"],bundle:true,minify:true,legalComments:"inline",write:false,metafile:true});
 const packages=new Set(Object.keys(bundle.metafile.inputs)
   .filter(path=>path.startsWith("node_modules/")).map(path=>path.split("/")[1]));
-const notices=[await readFile("NOTICE","utf8"),await readFile("schema/LICENSE","utf8")];
+const notices=[await readFile("NOTICE","utf8")];
 for (const name of [...packages].sort()) {
   const license=name==="require-from-string"?"license":"LICENSE";
   notices.push(name,await readFile("node_modules/"+name+"/"+license,"utf8"));

@@ -1,13 +1,5 @@
 import Papa from "papaparse";
-import {zipSync} from "fflate";
-import Ajv from "ajv/dist/2020.js";
-import formats from "ajv-formats";
-import raceSchema from "./schema/race.schema.json" with {type:"json"};
-import seasonSchema from "./schema/season.schema.json" with {type:"json"};
-
-const ajv = formats(new Ajv({strict:false}));
-const checkRace = ajv.compile(raceSchema);
-const checkSeason = ajv.compile(seasonSchema);
+import {validate,write,writeSeason} from "open-race-record";
 
 export const columns = {
   date:["Date","Race date","Event date"],
@@ -38,11 +30,9 @@ export function readCSV(text) {
   return {headers,data,mapping};
 }
 
-function validate(check,doc) {
-  if (!check(doc)) {
-    const e=check.errors[0];
-    throw Error("ORR validation failed at " + e.instancePath + " " + e.message);
-  }
+function checkRecord(doc) {
+  const {valid, errors}=validate(doc);
+  if (!valid) throw Error("ORR validation failed at " + errors[0]);
 }
 function number(value,label,integer=false) {
   if (!value) return;
@@ -54,7 +44,7 @@ function number(value,label,integer=false) {
 const statusCode = s => s.toLowerCase()==="dsq" ? "dq" : s.toLowerCase();
 const statuses = ["finished","dns","dnf","dq","nc"];
 const encode = s=>encodeURIComponent(s);
-const bytes = doc=>new TextEncoder().encode(JSON.stringify(doc,null,2)+"\n");
+const bytes = doc=>new TextEncoder().encode(write(doc));
 
 export function convert(csv, mapping=csv.mapping, {series="CSV import", sport=""}={}) {
   if (!mapping || typeof mapping!=="object" || Array.isArray(mapping)) throw Error("Expected a column mapping object.");
@@ -127,7 +117,7 @@ export function convert(csv, mapping=csv.mapping, {series="CSV import", sport=""
         class:name?encode(name):undefined,entries:[...entries.values()].sort((a,b)=>(a.position??Infinity)-(b.position??Infinity))});
     }
     const race={orr:"0.4",kind:"race",event,participants,classes,classifications};
-    validate(checkRace,race);
+    checkRecord(race);
     races.push(race);
   }
   races.sort((a,b)=>(a.event.date??"9999").localeCompare(b.event.date??"9999"));
@@ -136,11 +126,11 @@ export function convert(csv, mapping=csv.mapping, {series="CSV import", sport=""
   if(races.some(r=>!r.event.date)) warnings.push("Undated races cannot be benchmarked in RaceRank Lab.");
   if(races.some(r=>!r.event.name || !r.event.date || !r.event.sport ||
        r.participants.some(p=>!p.name && !p.callsign && !p.ref))) {
-    warnings.push("ORR 0.4.1 requires an event name, date and sport plus a name, callsign or ref for each participant. This file uses the incomplete-record draft.");
+    warnings.push("ORR 0.4.1 requires an event name, date and sport plus a name, callsign or ref for each participant. This file uses ORR 0.4.2 support for incomplete records.");
   }
   const season={orr:"0.4",kind:"season",series:{id:seriesId,name:series.trim()},season:{id:"season"},
     rounds:races.map(({event},i)=>({id:"r"+(i+1),event:event.id,date:event.date,status:"run"}))};
-  validate(checkSeason,season);
+  checkRecord(season);
   return {races,season,warnings};
 }
 
@@ -149,15 +139,6 @@ export async function downloadData({races,season},mode="auto") {
   if(mode==="race" && races.length!==1) throw Error("Multiple races found. Choose season output.");
   if(mode!=="season" && races.length===1) return {name:"race.orr.json",data:bytes(races[0])};
   if(!globalThis.crypto?.subtle) throw Error("Season ZIPs require Web Crypto. Use HTTPS or localhost.");
-  const files={}, manifest={orr:"0.4",kind:"collection",id:season.series.id,name:season.series.name,files:[]};
-  async function add(path,doc,id) {
-    const data=bytes(doc);
-    files[path]=data;
-    const digest=await crypto.subtle.digest("SHA-256",data);
-    manifest.files.push({path,kind:doc.kind,id,sha256:Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("")});
-  }
-  await add("season.orr.json",season,season.series.id+"/"+season.season.id);
-  for(const [i,race] of races.entries()) await add("races/"+(i+1)+".orr.json",race,race.event.id);
-  files["collection.orr.json"]=bytes(manifest);
-  return {name:"season.orr.zip",data:zipSync(files,{mtime:new Date(2000,0,1)})};
+  const data=await writeSeason({season,races},{collectionId:season.series.id});
+  return {name:"season.orr.zip",data};
 }

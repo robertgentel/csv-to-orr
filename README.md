@@ -50,7 +50,7 @@ Use UTF-8 comma, semicolon or tab separated files with unique headings. A preset
 - `group` separates classes. `ref` links entrants across events. Namespaced refs such as `club:47` are preserved. Other IDs use a CSV namespace scoped by series. Use a distinct series name for each independent ID system. Names and callsigns are optional. Without a ref, each row gets a distinct local ID.
 - `position` starts at 1. Ties share a number. `status` accepts finished, DNS, DNF, DQ, DSQ and NC, also accepted in place of a number. `laps` is a count, `seconds` is total time in decimal seconds and `points` is numeric. Each row needs at least one result value. Blank cells stay absent.
 - The converter builds finish classifications with `published: false`. It does not infer positions from times, calculate championship points or reconstruct heats. RaceRank Lab needs stable refs and two or more placed competitors per field. Model comparisons need five or more race days.
-- The browser and CLI validate generated races and seasons against the bundled schemas. The bundled draft accepts ID-only events and participants. For ORR 0.4.1 compatibility include an event name, date and sport plus a name, callsign or ref for every participant. The converter warns if these are missing. See [schema license](schema/LICENSE). Schema checks and import consistency checks cover the generated fields. The upstream Python validator provides additional checks.
+- The browser and CLI validate generated races and seasons against the bundled schemas. ORR 0.4.2 accepts ID-only events and participants. For ORR 0.4.1 compatibility include an event name, date and sport plus a name, callsign or ref for every participant. The converter warns if these are missing. See [ORR package](https://www.npmjs.com/package/open-race-record). Schema checks and import consistency checks cover the generated fields. The upstream Python validator provides additional checks.
 
 ## Embed the importer
 
@@ -83,9 +83,11 @@ Kart League for a season or Spring Open for a race with custom headers. Spring
 Open applies its preset when loaded from the example button. When importing the
 downloaded CSV manually, use the linked club preset above.
 
-The preview uses the Apache-2.0 ORR viewer copied into `vendor/`. Refresh the
-JS and CSS together from the same ORR version, renaming the script to
-`orr-view.cjs` for bundling. Update NOTICE and rebuild both outputs.
+The `open-race-record` npm dependency supplies validation, writing, season archives
+and the preview viewer. Update its pinned version and rebuild both browser assets
+together. The browser bundle works offline without fetching packages at runtime.
+Season ZIPs have a 64 MiB limit on compressed and expanded sizes and allow up to
+4,094 races plus the season and manifest.
 
 Each push to `main` runs **Publish converter demo**. GitHub Actions tests and
 builds the converter before deploying only `dist/` to GitHub Pages. You can

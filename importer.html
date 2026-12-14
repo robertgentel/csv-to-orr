@@ -10,6 +10,7 @@ label{font-size:14px;font-weight:600}label input,label select{width:100%;display
 #drop{border:2px dashed #9ab8b2;text-align:center;padding:35px 14px}#drop.active{background:#dfefe6}
 #preview{overflow:auto}#preview table{border-collapse:collapse;font-size:14px;width:100%;text-align:left;margin-top:18px}#preview th,#preview td{white-space:nowrap;border-bottom:1px solid #dee6e4;padding:8px}#preview th{background:#edf4f1}
 #error{color:#9b3618}footer{margin-top:22px}#preset{max-width:210px}#warnings{color:#8a5018}
+#start section{min-width:0}#start details{padding:0;border:0;margin:8px 0 0;font-size:13px;color:#476563}#start pre{overflow:auto;background:#edf4f1;padding:10px;margin:6px 0 0}
 #start{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
 #start section{margin:0;background:white;border-radius:16px;box-shadow:0 4px 14px #122c2610;padding:24px}
 #start #drop{display:flex;align-items:center;justify-content:center;flex-direction:column;background:#fbfffc;outline:1.5px dashed #83afa0;outline-offset:-10px;border:1px solid #d7dfdd}
@@ -40,8 +41,8 @@ details section+section{border-top:1px solid #d7dfdd;padding-top:18px}
 <h2>Drop CSV or TSV files here</h2><p>Use one row per entrant, race and class. Match headers across files.</p>
 <button class="primary" id="choose">Choose files</button><input hidden multiple id="files" type="file" accept=".csv,.tsv"></section>
 <section><h2>Try an example</h2>
-<div class="example"><div><button id="sample">Kart League →</button><small>16 races · 6 drivers · 80 results</small></div><button class="download" id="sample-download" aria-label="Download Kart League CSV">↓ CSV</button></div>
-<div class="example"><div><button id="club">Spring Open →</button><small>1 race · 2 classes · Tied finishes</small></div><button class="download" id="club-download" aria-label="Download Spring Open CSV">↓ CSV</button></div>
+<div class="example"><div><button id="sample">Kart League →</button><small>16 races · 6 drivers · 80 results</small></div><button class="download" id="sample-download" aria-label="Download Kart League CSV">Download CSV</button></div><details><summary>Preview CSV rows</summary><pre id="sample-rows"></pre></details>
+<div class="example"><div><button id="club">Spring Open →</button><small>1 race · 2 classes · Tied finishes</small></div><button class="download" id="club-download" aria-label="Download Spring Open CSV">Download CSV</button></div><details><summary>Preview CSV rows</summary><pre id="club-rows"></pre></details>
 </section></div>
 <div id="editor" hidden>
 <details id="fields"><summary>Review columns · <span id="summary"></span></summary><section><div class="row"><small>First five rows</small></div><div id="preview"></div></section>

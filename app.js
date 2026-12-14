@@ -1,5 +1,5 @@
-import viewer from "./vendor/orr-view.cjs";
-import styles from "./vendor/orr-view.css" with {type:"text"};
+import viewer from "open-race-record/viewer";
+import styles from "open-race-record/viewer/orr-view.css" with {type:"text"};
 import club from "./examples/club.csv" with {type:"text"};
 import clubPreset from "./examples/club.mapping.json";
 import {columns,readCSV,convert,downloadData} from "./convert.js";
@@ -120,6 +120,9 @@ function mount(host,root) {
   }
   $("choose").onclick=()=>$("files").click();
   $("files").onchange=e=>{if(e.target.files.length) open([...e.target.files]);e.target.value="";};
+  for(const [key,text] of [["sample",sample],["club",club]]){
+    $(key+"-rows").textContent=text.split(/\r?\n/).slice(0,4).join("\n");
+  }
   $("club").onclick=()=>open([new File([club],"club.csv")],"club");
   $("club-download").onclick=()=>save(club,"club.csv");
   $("sample").onclick=()=>open([new File([sample],"kart-league.csv")],true);
