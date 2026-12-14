@@ -10,6 +10,7 @@ test("quoted names, ties, missing identities, zeroes and status codes",async()=>
   const {data,name}=await downloadData(result);
   const race=JSON.parse(new TextDecoder().decode(data));
   assert.equal(name,"race.orr.json");
+  assert.equal(race.orr,"0.5");
   assert.equal(race.participants[0].name,"Lee, J");
   assert.deepEqual(race.participants[1],{id:"p2"});
   assert.deepEqual(race.classifications[0].entries,[
@@ -17,16 +18,17 @@ test("quoted names, ties, missing identities, zeroes and status codes",async()=>
     {participant:"p2",position:1,lap_count:2},
     {participant:"p3",status:"dq",lap_count:0}
   ]);
-  assert.deepEqual(result.warnings.map(w=>w.split(" ")[0]),["1","3","Undated","ORR"]);
+  assert.deepEqual(result.warnings.map(w=>w.split(" ")[0]),["1","3","Undated"]);
 });
 
 test("season links, stable refs and checksums",async()=>{
   const result=convert(readCSV(await readFile(new URL("./examples/league.csv",import.meta.url),"utf8")));
   assert.equal(result.races.length,6);
-  assert.match(result.warnings.at(-1),/0.4.1/);
+  assert.deepEqual(result.warnings,[]);
   assert.equal(result.races[0].participants[0].ref,result.races[1].participants[1].ref);
   const zip=unzipSync((await downloadData(result)).data);
   const manifest=JSON.parse(new TextDecoder().decode(zip["collection.orr.json"]));
+  assert.equal(manifest.orr,"0.5");
   assert.equal(manifest.files.length,7);
   for(const file of manifest.files){
     const hash=await crypto.subtle.digest("SHA-256",zip[file.path]);
@@ -55,14 +57,22 @@ test("refuses ambiguous or malformed records",()=>{
   ]) assert.throws(()=>convert(readCSV(csv)),pattern);
 });
 
-test("explicit 0.5 output preserves the calendar and race links",async()=>{
+test("default 0.5 and explicit 0.4 seasons preserve all race links and results",async()=>{
   const {default:orr}=await import("open-race-record");
   const csv=readCSV("Date,Place,Name\n2026-01-01,1,Jay\n2026-02-01,1,Hen");
-  const output=()=>convert(csv,csv.mapping,{orrVersion:"0.5"});
+  const current=convert(csv);
+  const legacy=convert(csv,csv.mapping,{orrVersion:"0.4"});
+  assert.deepEqual(current,convert(csv,csv.mapping,{orrVersion:"0.5"}));
   assert.throws(()=>convert(csv,csv.mapping,{orrVersion:"0.6"}), /Choose ORR/);
-  const {season,races}=await orr.readSeason((await downloadData(output())).data);
-  assert.equal(season.calendar.id,convert(csv).season.series.id);
-  assert.equal(season.orr,"0.5");
-  assert.equal(races[0].orr,"0.5");
-  assert.equal(season.rounds[0].event,races[0].event.id);
+  assert.match(legacy.warnings.at(-1),/0\.4\.1/);
+  const [a,b]=await Promise.all([current,legacy].map(async result=>
+    orr.readSeason((await downloadData(result)).data)));
+  assert.equal(a.season.orr,"0.5");
+  assert.equal(b.season.orr,"0.4");
+  assert.equal(a.season.calendar.id,b.season.series.id);
+  assert.deepEqual(a.season.rounds.map(r=>r.event),a.races.map(r=>r.event.id));
+  assert.ok(a.races.every(r=>r.orr==="0.5"));
+  assert.ok(b.races.every(r=>r.orr==="0.4"));
+  assert.deepEqual(a.season,orr.upgrade(b.season));
+  assert.deepEqual(a.races,b.races.map(orr.upgrade));
 });

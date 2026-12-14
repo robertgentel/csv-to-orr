@@ -2,7 +2,7 @@ import viewer from "open-race-record/viewer";
 import styles from "open-race-record/viewer/orr-view.css" with {type:"text"};
 import club from "./examples/club.csv" with {type:"text"};
 import clubPreset from "./examples/club.mapping.json";
-import {columns,readCSV,convert,downloadData} from "./convert.js";
+import {columns,readCSV,convert,downloadData,defaultOrrVersion} from "./convert.js";
 import sample from "./examples/kart-league.csv" with {type:"text"};
 import template from "./importer.html" with {type:"text"};
 
@@ -12,6 +12,7 @@ function mount(host,root) {
   style.textContent=styles;
   root.prepend(style);
   const $=id=>root.getElementById(id);
+  $("version").value=defaultOrrVersion;
   const use=$("use");
   const action=host.getAttribute("action-label");
   if(action){
@@ -46,7 +47,9 @@ function mount(host,root) {
     $("error").textContent=$("result").textContent=$("warnings").textContent="";
     use.disabled=$("export").disabled=true;
     try {
-      const converted=convert(csv,mapping(),{series:$("series").value,sport:$("sport").value.trim()});
+      const converted=convert(csv,mapping(),{
+        series:$("series").value,sport:$("sport").value.trim(),orrVersion:$("version").value
+      });
       const n=converted.races.length;
       if($("mode").value==="race" && n>1) throw Error("Multiple races found. Choose season output.");
       result=converted;
@@ -57,7 +60,7 @@ function mount(host,root) {
       $("race").hidden=n===1;
       preview();
       $("output").hidden=false;
-      $("result").textContent=n+" race"+(n===1?"":"s")+" · ORR schema checked";
+      $("result").textContent=n+" race"+(n===1?"":"s")+" · ORR "+result.season.orr+" validated";
       $("warnings").textContent=result.warnings.join(" ");
       $("export").textContent=n>1||$("mode").value==="season"?"Download season ZIP":"Download race JSON";
       use.disabled=$("export").disabled=false;

@@ -49,7 +49,12 @@ details section+section{border-top:1px solid #d7dfdd;padding-top:18px}
 <section><div class="row"><h2>Match columns</h2><div><button id="load">Load preset</button> <input id="preset" type="file" accept=".json" hidden><button id="save">Save preset</button></div></div>
 <p>Choose a stable racer ID to link competitors across races. Use a race ID for multiple races on one day.</p>
 <div id="mapping" class="grid"></div></section>
-</details><section><h2>Export settings</h2><div class="grid"><label>Series name<input id="series" value="CSV import"></label><label>Sport (optional)<input id="sport" placeholder="e.g. karting"></label><label>Format<select id="mode"><option value="auto">Automatic</option><option value="race">Single race JSON</option><option value="season">Season ZIP</option></select></label></div>
+</details><section><h2>Export settings</h2><div class="grid">
+<label>Series name<input id="series" value="CSV import"></label>
+<label>Sport (optional)<input id="sport" placeholder="e.g. karting"></label>
+<label>Format<select id="mode"><option value="auto">Automatic</option><option value="race">Single race JSON</option><option value="season">Season ZIP</option></select></label>
+<label>ORR version<select id="version"><option value="0.5">0.5</option><option value="0.4">0.4 (legacy)</option></select></label>
+</div>
 <footer><strong id="result"></strong><div class="row"><button id="export" class="primary">Download</button><button class="primary" id="use" hidden></button></div></footer><div id="warnings" role="status"></div></section></div>
 <section id="output" hidden><div class="row"><h2>Race preview</h2><select aria-label="Preview race" id="race"></select></div><div id="render"></div></section>
 <p role="alert" id="error"></p>

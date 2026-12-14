@@ -1,5 +1,7 @@
 import Papa from "papaparse";
-import orr, {validate,write,writeSeason} from "open-race-record";
+import {validate,write,writeSeason} from "open-race-record";
+
+export const defaultOrrVersion = "0.5";
 
 export const columns = {
   date:["Date","Race date","Event date"],
@@ -46,9 +48,8 @@ const statuses = ["finished","dns","dnf","dq","nc"];
 const encode = s=>encodeURIComponent(s);
 const bytes = doc=>new TextEncoder().encode(write(doc));
 
-export function convert(csv, mapping=csv.mapping, {series="CSV import", sport="", orrVersion="0.4"}={}) {
+export function convert(csv, mapping=csv.mapping, {series="CSV import", sport="", orrVersion=defaultOrrVersion}={}) {
   if(!["0.4","0.5"].includes(orrVersion)) throw Error("Choose ORR 0.4 or 0.5.");
-  if(orrVersion==="0.5" && !orr.upgrade) throw Error("ORR 0.5 output requires open-race-record 0.5.0 or newer.");
   if (!mapping || typeof mapping!=="object" || Array.isArray(mapping)) throw Error("Expected a column mapping object.");
   const indexes = {};
   for (const [field,header] of Object.entries(mapping)) {
@@ -118,22 +119,22 @@ export function convert(csv, mapping=csv.mapping, {series="CSV import", sport=""
       classifications.push({id:"finish-"+(classifications.length+1),kind:"finish",published:false,
         class:name?encode(name):undefined,entries:[...entries.values()].sort((a,b)=>(a.position??Infinity)-(b.position??Infinity))});
     }
-    const race={orr:"0.4",kind:"race",event,participants,classes,classifications};
+    const race={orr:orrVersion,kind:"race",event,participants,classes,classifications};
     checkRecord(race);
     races.push(race);
   }
   races.sort((a,b)=>(a.event.date??"9999").localeCompare(b.event.date??"9999"));
-  if(unnamed) warnings.push(unnamed+" unnamed participants retained.");
-  if(missingRefs) warnings.push(missingRefs+" participants have no stable ID. Map a racer ID for cross-race comparisons.");
-  if(races.some(r=>!r.event.date)) warnings.push("Undated races cannot be benchmarked in RaceRank Lab.");
-  if(races.some(r=>!r.event.name || !r.event.date || !r.event.sport ||
+  if(unnamed) warnings.push(unnamed+" unnamed participant"+(unnamed===1?"":"s")+" retained.");
+  if(missingRefs) warnings.push(missingRefs+(missingRefs===1?" participant has":" participants have")+" no stable ID. Map a racer ID for cross-race comparisons.");
+  if(races.some(r=>!r.event.date)) warnings.push("Undated races need dates for time-based comparisons.");
+  if(orrVersion==="0.4" && races.some(r=>!r.event.name || !r.event.date || !r.event.sport ||
        r.participants.some(p=>!p.name && !p.callsign && !p.ref))) {
     warnings.push("ORR 0.4.1 requires an event name, date and sport plus a name, callsign or ref for each participant. Incomplete records require ORR 0.4.2 or newer.");
   }
-  const season={orr:"0.4",kind:"season",series:{id:seriesId,name:series.trim()},season:{id:"season"},
+  const calendarKey=orrVersion==="0.5"?"calendar":"series";
+  const season={orr:orrVersion,kind:"season",[calendarKey]:{id:seriesId,name:series.trim()},season:{id:"season"},
     rounds:races.map(({event},i)=>({id:"r"+(i+1),event:event.id,date:event.date,status:"run"}))};
   checkRecord(season);
-  if(orrVersion==="0.5") return {races:races.map(orr.upgrade),season:orr.upgrade(season),warnings};
   return {races,season,warnings};
 }
 

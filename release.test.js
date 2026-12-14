@@ -40,9 +40,23 @@ test("batch CLI processes tab and semicolon files and refuses overwrite", t=>{
   const run=()=>execFileSync(process.execPath,["cli.js",...inputs,"-o",path],{stdio:"pipe"});
   run();
   const original=readFileSync(path);
-  assert.equal(Object.keys(unzipSync(original)).length,4);
+  const files=Object.values(unzipSync(original));
+  assert.equal(files.length,4);
+  for(const file of files) assert.equal(JSON.parse(new TextDecoder().decode(file)).orr,"0.5");
   assert.throws(run,/EEXIST/);
   assert.deepEqual(original,readFileSync(path));
+});
+
+test("CLI exports a single race in 0.5 by default and 0.4 on request", t=>{
+  const dir=mkdtempSync(join(tmpdir(),"csv-to-orr-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  for(const version of ["0.5","0.4"]){
+    const output=join(dir,version+".json");
+    const flags=version==="0.4"?["--orr-version",version]:[];
+    execFileSync(process.execPath,["cli.js","examples/club.csv","--preset","examples/club.mapping.json",
+      "--sport","karting","-o",output,...flags],{stdio:"pipe"});
+    assert.deepEqual(JSON.parse(text(output)),{...JSON.parse(text("examples/club.orr.json")),orr:version});
+  }
 });
 
 test("ambiguous grouping fails explicitly",()=>{

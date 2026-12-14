@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 import {parseArgs} from "node:util";
 import {readFile,writeFile} from "node:fs/promises";
-import {readCSV,convert,downloadData} from "./convert.js";
+import {readCSV,convert,downloadData,defaultOrrVersion} from "./convert.js";
 
 try {
   const {values,positionals}=parseArgs({allowPositionals:true,options:{
     output:{type:"string",short:"o"},preset:{type:"string"}, "save-preset":{type:"string"},
-    sport:{type:"string"},series:{type:"string"},mode:{type:"string"},help:{type:"boolean",short:"h"}
+    sport:{type:"string"},series:{type:"string"},mode:{type:"string"},"orr-version":{type:"string"},help:{type:"boolean",short:"h"}
   }});
   if(values.help || !positionals.length) {
-    console.log("csv-to-orr FILE.csv [MORE.csv ...] [-o PATH] [--mode auto|race|season] [--preset FILE] [--save-preset FILE] [--series NAME] [--sport SPORT]");
+    console.log("csv-to-orr FILE.csv [MORE.csv ...] [-o PATH] [--mode auto|race|season] [--orr-version 0.5|0.4] [--preset FILE] [--save-preset FILE] [--series NAME] [--sport SPORT]");
+    console.log("Defaults to ORR "+defaultOrrVersion+". Use --orr-version 0.4 for older readers.");
     if(!values.help) process.exitCode=1;
   } else {
     const preset=values.preset ? JSON.parse(await readFile(values.preset,"utf8")) : null;
@@ -17,7 +18,9 @@ try {
     const first=tables[0];
     if(tables.some(t=>JSON.stringify(t.headers)!==JSON.stringify(first.headers))) throw Error("Use identical headers in the same order across files.");
     const mapping=preset ?? first.mapping;
-    const result=convert({...first,data:tables.flatMap(t=>t.data)},mapping,values);
+    const result=convert({...first,data:tables.flatMap(t=>t.data)},mapping,{
+      series:values.series,sport:values.sport,orrVersion:values["orr-version"]
+    });
     const {name,data}=await downloadData(result,values.mode);
     const path=values.output??name;
     const options={flag:"wx",mode:0o600};
