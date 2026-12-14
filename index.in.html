@@ -1,14 +1,81 @@
-<!doctype html><html lang="en"><meta charset="utf-8">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CSV to ORR</title>
+<title>CSV to ORR · Race results converter</title>
+<meta name="description" content="Turn CSV or TSV race results into Open Race Record files. Map columns, preview races and download a race or season locally.">
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:1030px;padding:4vh 22px 60px;background:#f3f5f4;color:#142e31;font:16px/1.5 system-ui}
-header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header{border-bottom:1px solid #c8d3d2;padding-bottom:18px;font-size:14px}header strong:before{content:"";display:inline-block;vertical-align:middle;width:28px;height:18px;background:repeating-conic-gradient(#126359 0 25%,transparent 25% 50%) 0/12px 12px;margin-right:10px;transform:skew(-14deg)}
-h1{font-size:clamp(32px,5vw,55px);letter-spacing:-.05em;margin:34px 0 0}p{margin:5px 0 18px;color:#456064}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f2;color:#102d2c;font:16px/1.5 system-ui,sans-serif}
+.wrap{width:min(1080px,92%);margin:auto}
+header,footer,nav,.links{display:flex;align-items:center;justify-content:space-between;gap:24px}
+header{height:72px}header strong{font-size:19px;letter-spacing:-.6px}
+header strong:before{content:"";display:inline-block;width:32px;height:20px;background:repeating-conic-gradient(#9ef0bd 0 25%,transparent 25% 50%) 0/14px 14px;margin-right:13px;transform:skew(-14deg);vertical-align:-3px}
+a{color:inherit;text-underline-offset:4px}nav a{text-decoration:none}nav a:hover,summary:hover{text-decoration:underline}
+nav,footer{font-size:14px;font-weight:600}
+.top{background:#0b302f;color:white}
+.hero{position:relative;border-top:1px solid #ffffff23;padding:43px 0 75px}
+.hero svg{width:33%;height:100%;position:absolute;right:0;top:0}
+h1,h2,p{margin:0}h1{font-size:clamp(36px,5vw,62px);line-height:1.1;letter-spacing:-.055em;margin-bottom:16px}
+.hero p{color:#cee1dc;max-width:60%;font-size:18px}
+main.wrap{position:relative;margin-top:-34px}
+aside{display:flex;gap:8px;justify-content:center;align-items:center;color:#496460;font-size:14px;margin:18px auto 40px}
+#developers{border-top:1px solid #cbd6d1;padding:32px 0 44px}
+h2{font-size:26px;letter-spacing:-1px}.links{flex-wrap:wrap;margin-bottom:18px}
+details{border-bottom:1px solid #d5dfd9;padding:16px 0}summary{cursor:pointer;font-weight:650}details p{margin:12px 0;color:#445f5a}
+pre{overflow:auto;padding:18px;background:#102f30;color:#baf5cd;font-size:14px;border-radius:10px}
+footer{border-top:1px solid #cbd6d1;padding:24px 0;color:#47635e;flex-wrap:wrap}
+@media(max-width:760px){.hero svg{display:none}.hero p{max-width:none;font-size:16px}.hero{padding:30px 0 64px}header,nav{gap:12px}nav{font-size:12px}header strong{font-size:16px}header strong:before{width:22px;margin-right:6px}aside{font-size:12px}header{height:60px}}
 </style>
-<header><strong>CSV to ORR</strong><span>Open Race Record · 0.4</span></header>
+</head>
+<body>
+<div class="top"><div class="wrap">
+<header><strong>CSV to ORR</strong><nav><a href="#developers">Developers</a><a href="https://github.com/robertgentel/csv-to-orr">GitHub →</a></nav></header>
+<div class="hero">
 <h1>Convert race results</h1>
-<p>Turn a spreadsheet into a race file or a season archive. Your files stay on this device.</p>
+<p>Turn CSV or TSV results into Open Race Record files.<br>Preview a single race or download a full season.</p>
+<svg viewBox="0 0 350 225" fill="none" aria-hidden="true">
+<defs>
+<pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#75b7a6" opacity=".4"/></pattern>
+<path id="track" d="M95 166H49Q5 166 30 127L82 49Q92 34 115 34H286C333 34 340 88 299 99L226 117Q208 121 198 99C183 66 145 78 142 106L139 130Q136 166 95 166Z"/>
+</defs>
+<rect width="350" height="203" fill="url(#dots)"/>
+<g transform="rotate(-9 175 108)"><use href="#track" stroke="#285651" stroke-width="21"/><use href="#track" stroke="#9becc3" stroke-width="12"/><use href="#track" stroke="#0b302f" stroke-width="7"/>
+<path stroke="white" stroke-width="4" stroke-dasharray="4 3" d="M185 25v18m4-20v18"/>
+<circle cx="259" cy="34" r="12" fill="#ff835b" opacity=".28"/><circle cx="259" cy="34" r="6" fill="#ff835b" stroke="white" stroke-width="2"/></g>
+</svg></div></div></div>
+<main class="wrap">
 <csv-to-orr></csv-to-orr>
-<script>/* bundle */</script></html>
+<noscript>Enable JavaScript to convert files in this browser.</noscript>
+<aside><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="8" width="12" height="10" rx="2"/><path d="M7 8V5a3 3 0 016 0v3m-3 4v3"/></svg>Files stay on your device. All processing runs locally.</aside>
+<section id="developers">
+<div class="links"><h2>Developer guide</h2><a href="https://www.npmjs.com/package/csv-to-orr">View on npm →</a></div>
+<details open><summary>Install and convert from the terminal</summary>
+<p>Use Node.js 22.12 or newer. For this example, download the Kart League CSV above and run these commands in the same folder.</p>
+<pre>npm install csv-to-orr
+npx csv-to-orr kart-league.csv --series "Fictional Kart League" --sport karting -o season.orr.zip</pre>
+<p>Use identical headers across files. For custom columns, save a preset in the converter and pass <code>--preset mapping.json</code>.</p></details>
+<details><summary>Use the JavaScript API</summary>
+<pre>import { readCSV, convert, downloadData } from "csv-to-orr";
+import { readFile, writeFile } from "node:fs/promises";
+
+const table = readCSV(await readFile("kart-league.csv", "utf8"));
+const result = convert(table, table.mapping, {
+  series: "Fictional Kart League", sport: "karting"
+});
+const { name, data } = await downloadData(result);
+await writeFile(name, data);</pre></details>
+<details><summary>Embed the converter</summary>
+<p>Copy <code>dist/csv-to-orr.js</code> to your site or import <code>csv-to-orr/element</code> in your browser bundle. Serve over HTTPS or localhost for season checksums.</p>
+<pre>&lt;script src="./csv-to-orr.js"&gt;&lt;/script&gt;
+&lt;csv-to-orr action-label="Use season" season-only&gt;&lt;/csv-to-orr&gt;
+&lt;script&gt;
+  document.querySelector("csv-to-orr").addEventListener("orr-ready", event =&gt; {
+    const seasonFile = event.detail.file;
+    console.log(seasonFile.name);
+  });
+&lt;/script&gt;</pre></details>
+</section>
+<footer><a href="https://github.com/robertgentel/open-race-record">Open Race Record →</a><a href="https://github.com/robertgentel/csv-to-orr/issues">Report an issue →</a></footer>
+</main><script>/* bundle */</script></body></html>

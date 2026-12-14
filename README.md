@@ -1,5 +1,7 @@
 # CSV to ORR
 
+[Try the converter](https://robertgentel.github.io/csv-to-orr/)
+
 Convert a table of finish results to [Open Race Record](https://github.com/robertgentel/open-race-record) 0.4. Each row is one entrant's result in one class of one race.
 
 ## Install
@@ -71,3 +73,20 @@ Set attributes before mounting. Without `action-label` the component offers down
 ## Development
 
 Run `npm ci`, `npm test` and `npm run build`. The generated files in `dist/` ship in the GitHub package so consumers can install from a tag without running a build. Refresh both assets after any source or schema change.
+
+## Demo site
+
+Run `npm ci`, `npm test` and `npm run build`. Serve `dist/` with
+`python3 -m http.server 8080 --directory dist` and open http://localhost:8080/.
+The standalone page and the embeddable element share the same importer. Choose
+Kart League for a season or Spring Open for a race with custom headers. Spring
+Open applies its preset when loaded from the example button. When importing the
+downloaded CSV manually, use the linked club preset above.
+
+The preview uses the Apache-2.0 ORR viewer copied into `vendor/`. Refresh the
+JS and CSS together from the same ORR version, renaming the script to
+`orr-view.cjs` for bundling. Update NOTICE and rebuild both outputs.
+
+Each push to `main` runs **Publish converter demo**. GitHub Actions tests and
+builds the converter before deploying only `dist/` to GitHub Pages. You can
+also run the workflow manually from `main`. npm releases are separate.

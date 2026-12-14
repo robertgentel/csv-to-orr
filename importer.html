@@ -8,17 +8,47 @@ button,.button{cursor:pointer;font-weight:600;font-size:14px}button:hover,.butto
 .primary{background:#106258;color:white;border-color:#106258}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:15px;margin-top:18px}
 label{font-size:14px;font-weight:600}label input,label select{width:100%;display:block;font-weight:400;margin-top:4px}
 #drop{border:2px dashed #9ab8b2;text-align:center;padding:35px 14px}#drop.active{background:#dfefe6}
-#preview{overflow:auto}table{border-collapse:collapse;font-size:14px;width:100%;text-align:left;margin-top:18px}th,td{white-space:nowrap;border-bottom:1px solid #dee6e4;padding:8px}th{background:#edf4f1}
+#preview{overflow:auto}#preview table{border-collapse:collapse;font-size:14px;width:100%;text-align:left;margin-top:18px}#preview th,#preview td{white-space:nowrap;border-bottom:1px solid #dee6e4;padding:8px}#preview th{background:#edf4f1}
 #error{color:#9b3618}footer{margin-top:22px}#preset{max-width:210px}#warnings{color:#8a5018}
+#start{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+#start section{margin:0;background:white;border-radius:16px;box-shadow:0 4px 14px #122c2610;padding:24px}
+#start #drop{display:flex;align-items:center;justify-content:center;flex-direction:column;background:#fbfffc;outline:1.5px dashed #83afa0;outline-offset:-10px;border:1px solid #d7dfdd}
+#start #drop.active{background:#d4f6e6;outline-color:#056153}
+#drop svg{margin:4px 0 10px;color:#087359}
+#drop p{font-size:14px;max-width:330px}
+#choose{padding:11px 26px;background:#096655}
+#choose:hover,.primary:hover{background:#074c41}
+.example{border-top:1px solid #dbe4df;margin-top:14px;padding-top:14px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.example small{display:block;margin-top:4px}
+.example button{padding:0;border:none;color:#075e50;display:block;text-align:left;font-size:16px}
+.example button:hover{text-decoration:underline}
+.example button.download{font-size:13px;padding:7px 10px;border:1px solid #c0d4ca;white-space:nowrap}
+#editor{scroll-margin-top:16px}
+#render{overflow:auto;overflow-wrap:anywhere}
+#render .orr{--orr-accent:#096655;--orr-head:#edf4f1;--orr-fg:#142e31}
+#race{max-width:100%;min-width:0}
+details{margin:16px 0;border:1px solid #d7dfdd;border-radius:14px;background:white;padding:18px 22px}
+summary{cursor:pointer;font-weight:650}
+details section{padding:0;border:none;margin:18px 0 0}
+details section+section{border-top:1px solid #d7dfdd;padding-top:18px}
+@container (max-width:740px){#start{grid-template-columns:1fr;gap:12px}#start section,section,details{padding:16px}#start #drop{padding:26px 16px}.example button{font-size:14px}}
+:host{container-type:inline-size}
 </style>
-<section id="drop"><h2>Drop CSV files here</h2><p>One row per entrant, race and class. Use the same headers across files.</p>
-<button class="primary" id="choose">Choose files</button> <input hidden multiple id="files" type="file" accept=".csv,.tsv">
-<button id="sample">Try 16 kart races</button> <button id="sample-download">Download sample CSV</button></section>
+<div id="start">
+<section id="drop">
+<svg width="42" height="42" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 26V5m-8 8 8-8 8 8M6 23v8q0 4 4 4h20q4 0 4-4v-8"/></svg>
+<h2>Drop CSV or TSV files here</h2><p>Use one row per entrant, race and class. Match headers across files.</p>
+<button class="primary" id="choose">Choose files</button><input hidden multiple id="files" type="file" accept=".csv,.tsv"></section>
+<section><h2>Try an example</h2>
+<div class="example"><div><button id="sample">Kart League →</button><small>16 races · 6 drivers · 80 results</small></div><button class="download" id="sample-download" aria-label="Download Kart League CSV">↓ CSV</button></div>
+<div class="example"><div><button id="club">Spring Open →</button><small>1 race · 2 classes · Tied finishes</small></div><button class="download" id="club-download" aria-label="Download Spring Open CSV">↓ CSV</button></div>
+</section></div>
 <div id="editor" hidden>
-<section><div class="row"><h2 id="summary"></h2><small>First five rows</small></div><div id="preview"></div></section>
+<details id="fields"><summary>Review columns · <span id="summary"></span></summary><section><div class="row"><small>First five rows</small></div><div id="preview"></div></section>
 <section><div class="row"><h2>Match columns</h2><div><button id="load">Load preset</button> <input id="preset" type="file" accept=".json" hidden><button id="save">Save preset</button></div></div>
 <p>Choose a stable racer ID to link competitors across races. Use a race ID for multiple races on one day.</p>
 <div id="mapping" class="grid"></div></section>
-<section><h2>Export settings</h2><div class="grid"><label>Series name<input id="series" value="CSV import"></label><label>Sport (optional)<input id="sport" placeholder="e.g. karting"></label><label>Format<select id="mode"><option value="auto">Automatic</option><option value="race">Single race JSON</option><option value="season">Season ZIP</option></select></label></div>
-<footer><strong id="result"></strong><div class="row"><button id="export" class="primary">Download</button><button class="primary" id="use" hidden></button></div></footer><div id="warnings"></div></section></div>
+</details><section><h2>Export settings</h2><div class="grid"><label>Series name<input id="series" value="CSV import"></label><label>Sport (optional)<input id="sport" placeholder="e.g. karting"></label><label>Format<select id="mode"><option value="auto">Automatic</option><option value="race">Single race JSON</option><option value="season">Season ZIP</option></select></label></div>
+<footer><strong id="result"></strong><div class="row"><button id="export" class="primary">Download</button><button class="primary" id="use" hidden></button></div></footer><div id="warnings" role="status"></div></section></div>
+<section id="output" hidden><div class="row"><h2>Race preview</h2><select aria-label="Preview race" id="race"></select></div><div id="render"></div></section>
 <p role="alert" id="error"></p>

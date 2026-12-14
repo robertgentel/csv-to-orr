@@ -10,3 +10,6 @@ https://github.com/MadLab/RaceRank-Lab (68221e0).
 Stable racer IDs and race names have been added.
 
 Both source projects are distributed under the Apache License 2.0.
+
+The embedded viewer is from Open Race Record 0.4.2 (local draft),
+https://github.com/robertgentel/open-race-record, Apache License 2.0.

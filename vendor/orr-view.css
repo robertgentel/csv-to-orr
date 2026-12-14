@@ -1,0 +1,21 @@
+/* ORR viewer default look. A site restyles it by setting these variables, or by its own rules on the orr- classes. */
+.orr{--orr-fg:#111;--orr-muted:#666;--orr-line:#e3e3e3;--orr-head:#f6f6f6;--orr-accent:#d6331f;--orr-font:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  font-family:var(--orr-font);color:var(--orr-fg);font-size:15px;line-height:1.4}
+.orr h2,.orr h3,.orr h4{margin:1.2em 0 .5em}.orr h3{font-size:1em}.orr h4{font-size:.95em}
+.orr-m,.orr-sub,.orr-note{color:var(--orr-muted);font-weight:400}.orr-sub{margin-left:.3em}.orr-note{display:block;font-size:.85em}
+.orr-two{display:grid;grid-template-columns:1fr 1fr;gap:1.5em;align-items:start}
+@media (max-width:760px){.orr-two{grid-template-columns:1fr}}
+.orr-tw{overflow-x:auto}.orr-t{border-collapse:collapse;width:100%;font-size:.92em}
+.orr-t th,.orr-t td{padding:.35em .6em;border-bottom:1px solid var(--orr-line);text-align:left;vertical-align:top}
+.orr-t th{background:var(--orr-head);font-size:.8em;text-transform:uppercase;letter-spacing:.03em;color:var(--orr-muted)}
+.orr-n{text-align:right!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+.orr-st{font-size:.75em;color:var(--orr-accent);font-weight:600}
+.orr-laps{font-size:.8em;color:var(--orr-muted);font-variant-numeric:tabular-nums}
+.orr-s{border-top:1px solid var(--orr-line);padding:.5em 0}
+.orr-s>summary{cursor:pointer;padding:.2em 0}.orr-hn{margin:.8em 0 .3em;font-size:.85em;font-weight:600}
+.orr-q{margin:1em 0}
+.orr-tabs{display:flex;flex-wrap:wrap;gap:.3em;border-bottom:1px solid var(--orr-line);margin:1em 0}
+.orr-tabs a{padding:.4em .8em;text-decoration:none;color:var(--orr-muted);border-bottom:2px solid transparent}
+.orr-tabs a[aria-selected=true]{color:var(--orr-fg);border-bottom-color:var(--orr-accent)}
+.orr-js .orr-cn{display:none}
+.orr-rc{margin:.2em 0 .6em}.orr-lapx>summary{cursor:pointer;font-size:.8em;color:var(--orr-muted)}

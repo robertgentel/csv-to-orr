@@ -1,9 +1,16 @@
+import viewer from "./vendor/orr-view.cjs";
+import styles from "./vendor/orr-view.css" with {type:"text"};
+import club from "./examples/club.csv" with {type:"text"};
+import clubPreset from "./examples/club.mapping.json";
 import {columns,readCSV,convert,downloadData} from "./convert.js";
 import sample from "./examples/kart-league.csv" with {type:"text"};
 import template from "./importer.html" with {type:"text"};
 
 function mount(host,root) {
   root.innerHTML=template;
+  const style=document.createElement("style");
+  style.textContent=styles;
+  root.prepend(style);
   const $=id=>root.getElementById(id);
   const use=$("use");
   const action=host.getAttribute("action-label");
@@ -27,7 +34,14 @@ function mount(host,root) {
   function mapping(){
     return Object.fromEntries([...$("mapping").querySelectorAll("select")].filter(s=>s.value).map(s=>[s.name,s.value]));
   }
+  function preview(){
+    const race=result.races[$("race").selectedIndex];
+    $("render").innerHTML=viewer.renderHTML(race);
+    viewer.enhance($("render"));
+  }
+  $("race").onchange=preview;
   function update(){
+    $("output").hidden=true;
     result=undefined;
     $("error").textContent=$("result").textContent=$("warnings").textContent="";
     use.disabled=$("export").disabled=true;
@@ -36,6 +50,13 @@ function mount(host,root) {
       const n=converted.races.length;
       if($("mode").value==="race" && n>1) throw Error("Multiple races found. Choose season output.");
       result=converted;
+      const selected=$("race").selectedIndex;
+      $("race").replaceChildren(...result.races.map(({event},i)=>
+        new Option(event.name || event.id, String(i))));
+      $("race").selectedIndex=selected>=0 && selected<n ? selected : 0;
+      $("race").hidden=n===1;
+      preview();
+      $("output").hidden=false;
       $("result").textContent=n+" race"+(n===1?"":"s")+" · ORR schema checked";
       $("warnings").textContent=result.warnings.join(" ");
       $("export").textContent=n>1||$("mode").value==="season"?"Download season ZIP":"Download race JSON";
@@ -61,15 +82,17 @@ function mount(host,root) {
     const settings=["series","sport","mode"];
     if(example){
       previousSettings ??= settings.map(id=>$(id).value);
-      $("series").value="Fictional Kart League";
+      $("series").value=example==="club"?"Spring Open":"Fictional Kart League";
       $("sport").value="karting";
-      $("mode").value="season";
+      $("mode").value=example==="club" && !host.hasAttribute("season-only")?"auto":"season";
     }else if(previousSettings){
       settings.forEach((id,i)=>$(id).value=previousSettings[i]);
       previousSettings=undefined;
     }
     const id=++revision;
-    $("editor").hidden=true;
+    $("editor").hidden=$("output").hidden=true;
+    $("race").replaceChildren();
+    $("render").replaceChildren();
     result=undefined;
     $("error").textContent="";
     try {
@@ -78,7 +101,7 @@ function mount(host,root) {
       csv=tables[0];
       if(tables.some(t=>JSON.stringify(t.headers)!==JSON.stringify(csv.headers))) throw Error("All files need the same headers in the same order.");
       csv.data=tables.flatMap(t=>t.data);
-      $("summary").textContent=files.length+" file(s) · "+csv.data.length+" results";
+      $("summary").textContent=files.length+(files.length===1?" file · ":" files · ")+csv.data.length+" results";
       const table=document.createElement("table");
       [csv.headers,...csv.data.slice(0,5)].forEach((row,i)=>{
         const tr=table.insertRow();
@@ -90,11 +113,15 @@ function mount(host,root) {
       });
       $("preview").replaceChildren(table);
       $("editor").hidden=false;
-      mapFields(csv.mapping);
+      mapFields(example==="club"?clubPreset:csv.mapping);
+      $("fields").open=!example || !result;
+      $("editor").scrollIntoView({block:"start"});
     } catch(e){if(id===revision) $("error").textContent=e.message;}
   }
   $("choose").onclick=()=>$("files").click();
   $("files").onchange=e=>{if(e.target.files.length) open([...e.target.files]);e.target.value="";};
+  $("club").onclick=()=>open([new File([club],"club.csv")],"club");
+  $("club-download").onclick=()=>save(club,"club.csv");
   $("sample").onclick=()=>open([new File([sample],"kart-league.csv")],true);
   $("sample-download").onclick=()=>save(sample,"kart-league.csv");
   $("drop").ondragover=e=>{e.preventDefault();$("drop").classList.add("active");};
