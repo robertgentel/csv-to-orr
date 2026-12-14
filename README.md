@@ -1,12 +1,18 @@
 # CSV to ORR
 
-[Try the converter](https://robertgentel.github.io/csv-to-orr/)
+[Browser converter](https://robertgentel.github.io/csv-to-orr/)
 
 Convert a table of finish results to [Open Race Record](https://github.com/robertgentel/open-race-record) 0.4. Each row is one entrant's result in one class of one race.
 
 ## Install
 
-Use Node 22.12 or newer. Install a local release tarball with `npm install ./csv-to-orr-0.1.0.tgz`. After a GitHub release, use `npm install github:robertgentel/csv-to-orr#v0.1.0`. The package exports a JavaScript API, an embeddable element, an offline HTML page and the `csv-to-orr` command.
+Use Node.js 22.12 or newer.
+
+```sh
+npm install csv-to-orr
+```
+
+The package exports a JavaScript API, an embeddable element, an offline HTML page and the `csv-to-orr` command.
 
 ## JavaScript
 
