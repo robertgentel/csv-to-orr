@@ -1,5 +1,5 @@
 import Papa from "papaparse";
-import {validate,write,writeSeason} from "open-race-record";
+import orr, {validate,write,writeSeason} from "open-race-record";
 
 export const columns = {
   date:["Date","Race date","Event date"],
@@ -46,7 +46,9 @@ const statuses = ["finished","dns","dnf","dq","nc"];
 const encode = s=>encodeURIComponent(s);
 const bytes = doc=>new TextEncoder().encode(write(doc));
 
-export function convert(csv, mapping=csv.mapping, {series="CSV import", sport=""}={}) {
+export function convert(csv, mapping=csv.mapping, {series="CSV import", sport="", orrVersion="0.4"}={}) {
+  if(!["0.4","0.5"].includes(orrVersion)) throw Error("Choose ORR 0.4 or 0.5.");
+  if(orrVersion==="0.5" && !orr.upgrade) throw Error("ORR 0.5 output requires open-race-record 0.5.0 or newer.");
   if (!mapping || typeof mapping!=="object" || Array.isArray(mapping)) throw Error("Expected a column mapping object.");
   const indexes = {};
   for (const [field,header] of Object.entries(mapping)) {
@@ -126,11 +128,12 @@ export function convert(csv, mapping=csv.mapping, {series="CSV import", sport=""
   if(races.some(r=>!r.event.date)) warnings.push("Undated races cannot be benchmarked in RaceRank Lab.");
   if(races.some(r=>!r.event.name || !r.event.date || !r.event.sport ||
        r.participants.some(p=>!p.name && !p.callsign && !p.ref))) {
-    warnings.push("ORR 0.4.1 requires an event name, date and sport plus a name, callsign or ref for each participant. This file uses ORR 0.4.2 support for incomplete records.");
+    warnings.push("ORR 0.4.1 requires an event name, date and sport plus a name, callsign or ref for each participant. Incomplete records require ORR 0.4.2 or newer.");
   }
   const season={orr:"0.4",kind:"season",series:{id:seriesId,name:series.trim()},season:{id:"season"},
     rounds:races.map(({event},i)=>({id:"r"+(i+1),event:event.id,date:event.date,status:"run"}))};
   checkRecord(season);
+  if(orrVersion==="0.5") return {races:races.map(orr.upgrade),season:orr.upgrade(season),warnings};
   return {races,season,warnings};
 }
 
@@ -139,6 +142,6 @@ export async function downloadData({races,season},mode="auto") {
   if(mode==="race" && races.length!==1) throw Error("Multiple races found. Choose season output.");
   if(mode!=="season" && races.length===1) return {name:"race.orr.json",data:bytes(races[0])};
   if(!globalThis.crypto?.subtle) throw Error("Season ZIPs require Web Crypto. Use HTTPS or localhost.");
-  const data=await writeSeason({season,races},{collectionId:season.series.id});
+  const data=await writeSeason({season,races},{collectionId:(season.calendar ?? season.series).id});
   return {name:"season.orr.zip",data};
 }

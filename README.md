@@ -2,7 +2,7 @@
 
 [Browser converter](https://robertgentel.github.io/csv-to-orr/)
 
-Convert a table of finish results to [Open Race Record](https://github.com/robertgentel/open-race-record) 0.4. Each row is one entrant's result in one class of one race.
+Convert a table of finish results to [Open Race Record](https://github.com/robertgentel/open-race-record). Each row is one entrant's result in one class of one race.
 
 ## Install
 
@@ -39,6 +39,10 @@ Open [dist/index.html](dist/index.html) from the downloaded project in a modern 
 
 [Club results](examples/club.csv) show two classes, tied finishes, a non-starter, a retirement, a disqualification and times in seconds. Use the [column preset](examples/club.mapping.json) and set sport to karting. [Expected ORR race](examples/club.orr.json).
 
+The browser and CLI export ORR 0.4. The JavaScript API also defaults to 0.4.
+For ORR 0.5 records, including the season calendar, use
+`convert(csv, csv.mapping, {orrVersion: "0.5"})`.
+
 ## Command line
 
 ```sh
@@ -56,7 +60,7 @@ Use UTF-8 comma, semicolon or tab separated files with unique headings. A preset
 - `group` separates classes. `ref` links entrants across events. Namespaced refs such as `club:47` are preserved. Other IDs use a CSV namespace scoped by series. Use a distinct series name for each independent ID system. Names and callsigns are optional. Without a ref, each row gets a distinct local ID.
 - `position` starts at 1. Ties share a number. `status` accepts finished, DNS, DNF, DQ, DSQ and NC, also accepted in place of a number. `laps` is a count, `seconds` is total time in decimal seconds and `points` is numeric. Each row needs at least one result value. Blank cells stay absent.
 - The converter builds finish classifications with `published: false`. It does not infer positions from times, calculate championship points or reconstruct heats. RaceRank Lab needs stable refs and two or more placed competitors per field. Model comparisons need five or more race days.
-- The browser and CLI validate generated races and seasons against the bundled schemas. ORR 0.4.2 accepts ID-only events and participants. For ORR 0.4.1 compatibility include an event name, date and sport plus a name, callsign or ref for every participant. The converter warns if these are missing. See [ORR package](https://www.npmjs.com/package/open-race-record). Schema checks and import consistency checks cover the generated fields. The upstream Python validator provides additional checks.
+- The browser and CLI use [Open Race Record](https://www.npmjs.com/package/open-race-record) to validate generated races and seasons. Events and participants may have only an ID. The converter warns about missing names and dates so you can review the data before sharing.
 
 ## Embed the importer
 

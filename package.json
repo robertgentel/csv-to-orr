@@ -1,6 +1,6 @@
 {
   "name": "csv-to-orr",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "type": "module",
   "bin": {
     "csv-to-orr": "./cli.js"
@@ -13,7 +13,7 @@
     "build": "node build.js"
   },
   "dependencies": {
-    "open-race-record": "0.4.2",
+    "open-race-record": "0.5.0",
     "papaparse": "5.7.1"
   },
   "devDependencies": {

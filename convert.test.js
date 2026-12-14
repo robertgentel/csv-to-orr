@@ -54,3 +54,15 @@ test("refuses ambiguous or malformed records",()=>{
     ["Name,Place\na,",/No result/]
   ]) assert.throws(()=>convert(readCSV(csv)),pattern);
 });
+
+test("explicit 0.5 output preserves the calendar and race links",async()=>{
+  const {default:orr}=await import("open-race-record");
+  const csv=readCSV("Date,Place,Name\n2026-01-01,1,Jay\n2026-02-01,1,Hen");
+  const output=()=>convert(csv,csv.mapping,{orrVersion:"0.5"});
+  assert.throws(()=>convert(csv,csv.mapping,{orrVersion:"0.6"}), /Choose ORR/);
+  const {season,races}=await orr.readSeason((await downloadData(output())).data);
+  assert.equal(season.calendar.id,convert(csv).season.series.id);
+  assert.equal(season.orr,"0.5");
+  assert.equal(races[0].orr,"0.5");
+  assert.equal(season.rounds[0].event,races[0].event.id);
+});
