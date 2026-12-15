@@ -1,7 +1,7 @@
 import Papa from "papaparse";
-import {validate,write,writeSeason} from "open-race-record";
+import {validate,write,writeSeason} from "open-race-record/data";
 
-export const defaultOrrVersion = "0.5";
+export const defaultOrrVersion = "0.6";
 
 export const columns = {
   date:["Date","Race date","Event date"],
@@ -49,7 +49,7 @@ const encode = s=>encodeURIComponent(s);
 const bytes = doc=>new TextEncoder().encode(write(doc));
 
 export function convert(csv, mapping=csv.mapping, {series="CSV import", sport="", orrVersion=defaultOrrVersion}={}) {
-  if(!["0.4","0.5"].includes(orrVersion)) throw Error("Choose ORR 0.4 or 0.5.");
+  if(!["0.5","0.6"].includes(orrVersion)) throw Error("Choose ORR 0.5 or 0.6.");
   if (!mapping || typeof mapping!=="object" || Array.isArray(mapping)) throw Error("Expected a column mapping object.");
   const indexes = {};
   for (const [field,header] of Object.entries(mapping)) {
@@ -127,12 +127,7 @@ export function convert(csv, mapping=csv.mapping, {series="CSV import", sport=""
   if(unnamed) warnings.push(unnamed+" unnamed participant"+(unnamed===1?"":"s")+" retained.");
   if(missingRefs) warnings.push(missingRefs+(missingRefs===1?" participant has":" participants have")+" no stable ID. Map a racer ID for cross-race comparisons.");
   if(races.some(r=>!r.event.date)) warnings.push("Undated races need dates for time-based comparisons.");
-  if(orrVersion==="0.4" && races.some(r=>!r.event.name || !r.event.date || !r.event.sport ||
-       r.participants.some(p=>!p.name && !p.callsign && !p.ref))) {
-    warnings.push("ORR 0.4.1 requires an event name, date and sport plus a name, callsign or ref for each participant. Incomplete records require ORR 0.4.2 or newer.");
-  }
-  const calendarKey=orrVersion==="0.5"?"calendar":"series";
-  const season={orr:orrVersion,kind:"season",[calendarKey]:{id:seriesId,name:series.trim()},season:{id:"season"},
+  const season={orr:orrVersion,kind:"season",calendar:{id:seriesId,name:series.trim()},season:{id:"season"},
     rounds:races.map(({event},i)=>({id:"r"+(i+1),event:event.id,date:event.date,status:"run"}))};
   checkRecord(season);
   return {races,season,warnings};

@@ -96,7 +96,7 @@ By default the element offers downloads. Set `action-label` to add a button that
 
 ## Format compatibility
 
-All exports default to **ORR 0.5**. If an older reader requires ORR 0.4, choose **0.4 (legacy)** under **ORR version**, pass `--orr-version 0.4` on the command line or use `convert(csv, csv.mapping, { orrVersion: "0.4" })` in JavaScript.
+All exports default to **ORR 0.6**. If an older reader requires ORR 0.5, choose **0.5 (legacy)** under **ORR version**, pass `--orr-version 0.5` on the command line or use `convert(csv, csv.mapping, { orrVersion: "0.5" })` in JavaScript.
 
 Season ZIPs support up to 4,094 races. Both the compressed and expanded archive must fit within 64 MiB.
 
