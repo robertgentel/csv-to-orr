@@ -18,7 +18,13 @@ export const columns = {
   points:["Points","Score"]
 };
 const key = s => s.toLowerCase().replace(/[^a-z0-9]/g,"");
-export function readCSV(text) {
+export function decodeUTF8(input) {
+  if (input instanceof Uint8Array) return new TextDecoder("utf-8",{fatal:true}).decode(input);
+  if (typeof input !== "string" || !input.isWellFormed()) throw Error("Expected UTF-8 bytes or valid Unicode text.");
+  return input;
+}
+export function readCSV(input) {
+  const text=decodeUTF8(input);
   const {data,errors} = Papa.parse(text, {skipEmptyLines:"greedy", delimitersToGuess:[",",";","\t"]});
   if (errors.length) throw Error("CSV: " + errors[0].message);
   const headers = (data.shift() ?? []).map(s=>s.trim());
@@ -26,8 +32,9 @@ export function readCSV(text) {
     throw Error("Include unique column headings and at least one result.");
   const mapping = {};
   for (const [field,names] of Object.entries(columns)) {
-    const match = names.map(n=>headers.find(h=>key(h)===key(n))).find(Boolean);
-    if (match) mapping[field]=match;
+    const aliases = new Set(names.map(key));
+    const matches = headers.filter(header=>aliases.has(key(header)));
+    if (matches.length) mapping[field]=matches.length===1 ? matches[0] : null;
   }
   return {headers,data,mapping};
 }
@@ -39,8 +46,11 @@ function checkRecord(doc) {
 function number(value,label,integer=false) {
   if (!value) return;
   const n=Number(value);
+  // Check the source fraction too. Number("1.0000000000000001") rounds to 1.
+  const fractional=/\.\d*[1-9]/.test(value);
   if (!/^-?\d+(\.\d+)?$/.test(value) || !Number.isFinite(n) ||
-      (integer && (!Number.isSafeInteger(n) || n<0))) throw Error("Invalid "+label+" "+value);
+      Math.abs(n)>Number.MAX_SAFE_INTEGER || (fractional && Number.isInteger(n)) ||
+      (integer && (n<0 || fractional))) throw Error("Invalid "+label+" "+value);
   return n;
 }
 const statusCode = s => s.toLowerCase()==="dsq" ? "dq" : s.toLowerCase();
@@ -52,13 +62,17 @@ export function convert(csv, mapping=csv.mapping, {series="CSV import", sport=""
   if(!["0.5","0.6"].includes(orrVersion)) throw Error("Choose ORR 0.5 or 0.6.");
   if (!mapping || typeof mapping!=="object" || Array.isArray(mapping)) throw Error("Expected a column mapping object.");
   const indexes = {};
+  const used = new Set();
   for (const [field,header] of Object.entries(mapping)) {
+    if (header===null) throw Error("Multiple matching columns for "+field+". Choose a column or skip this field.");
     if (!Object.hasOwn(columns,field) || !csv.headers.includes(header)) throw Error("Unknown mapping: "+field+" → "+header);
+    if (used.has(header)) throw Error("Column mapped more than once: "+header);
+    used.add(header);
     indexes[field]=csv.headers.indexOf(header);
   }
   if (!["position","status","laps","points","seconds"].some(f=>f in indexes))
     throw Error("Map at least one result column.");
-  const events=new Map(), warnings=[];
+  const events=new Map(), warnings=[], rawRefs=new Map();
   if (!("event" in indexes) && ("date" in indexes) && csv.data.some(row=>!row[indexes.date]?.trim()) &&
       csv.data.some(row=>row[indexes.date]?.trim())) throw Error("Some dates are missing. Map a race ID to group undated results.");
   const seriesId=encode(series.trim());
@@ -85,6 +99,10 @@ export function convert(csv, mapping=csv.mapping, {series="CSV import", sport=""
       const entries=race.groups.get(group);
       const raw=get("ref");
       const ref=raw ? (/^[a-z0-9_-]+:.+/.test(raw) ? raw : "csv:"+seriesId+"/"+encode(raw)) : undefined;
+      if (ref) {
+        if (rawRefs.has(ref) && rawRefs.get(ref)!==raw) throw Error("Different racer IDs resolve to the same reference. Use one ID format.");
+        rawRefs.set(ref,raw);
+      }
       const identity=ref ?? Symbol();
       if(entries.has(identity)) throw Error("Repeated racer ID in the same race and class. Check your race IDs.");
       if(!race.people.has(identity)) race.people.set(identity,{id:"p"+(race.people.size+1),ref});
@@ -104,6 +122,7 @@ export function convert(csv, mapping=csv.mapping, {series="CSV import", sport=""
       if(position===0) throw Error("Positions start at 1.");
       const result={position,status:status||undefined,lap_count:number(get("laps"),"lap count",true),
         total_time:number(get("seconds"),"seconds"),points:number(get("points"),"points")};
+      if(result.total_time<0) throw Error("Total seconds must be zero or more.");
       if(Object.values(result).every(v=>v===undefined)) throw Error("No result data in mapped columns.");
       entries.set(identity,{participant:person.id,...result});
     } catch(e) {throw Error("Record "+(i+2)+": "+e.message);}
@@ -123,7 +142,10 @@ export function convert(csv, mapping=csv.mapping, {series="CSV import", sport=""
     checkRecord(race);
     races.push(race);
   }
-  races.sort((a,b)=>(a.event.date??"9999").localeCompare(b.event.date??"9999"));
+  races.sort(({event:a},{event:b})=>{
+    if (!a.date) return b.date ? 1 : 0;
+    return b.date ? a.date.localeCompare(b.date) : -1;
+  });
   if(unnamed) warnings.push(unnamed+" unnamed participant"+(unnamed===1?"":"s")+" retained.");
   if(missingRefs) warnings.push(missingRefs+(missingRefs===1?" participant has":" participants have")+" no stable ID. Map a racer ID for cross-race comparisons.");
   if(races.some(r=>!r.event.date)) warnings.push("Undated races need dates for time-based comparisons.");

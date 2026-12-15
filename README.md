@@ -33,17 +33,19 @@ Date,Race ID,Class,Racer ID,Name,Place
 
 Use UTF-8 with unique headings and commas, semicolons or tabs as separators. Multiple files form one table and must have the same headings in the same order.
 
+If several headings match a field, choose one in **Review columns** or supply a preset. Each column can fill only one field. Invalid UTF-8 stops the import so a broken character cannot change a racer ID.
+
 | Columns | How the converter uses them |
 | --- | --- |
 | Race ID, Date, Race name | Rows with the same race ID belong together. Without an ID, each date (`YYYY-MM-DD`) defines a race. Without either, all rows form one race. Race names are optional. |
 | Class | Each class gets a separate finish order. |
 | Racer ID, Name, Callsign | A stable ID links results across races. Without one, each row gets a separate identity, even when names match. Names and callsigns are optional. |
 | Place, Status | Places start at 1. Ties share a place. Use `finished`, `DNS`, `DNF`, `DQ`, `DSQ` or `NC` in either column. |
-| Laps, Total seconds, Points | Enter a lap count, elapsed time in decimal seconds or a numeric score. Zero is a value. Blank cells stay empty. |
+| Laps, Total seconds, Points | Enter a whole lap count, elapsed time in decimal seconds or a numeric score. Lap counts and times must be at least zero. Negative points are allowed. Blank cells stay empty. |
 
 Each row needs at least one result value. The converter preserves recorded results and marks finish orders as unpublished. It never infers places from times, awards points or reconstructs heats.
 
-IDs such as `club:7` are preserved. For plain IDs such as `7`, the converter uses the series name to keep separate clubs' IDs distinct. Use the same series name for files that share an ID system.
+IDs such as `club:7` are preserved. For plain IDs such as `7`, the converter uses the series name to keep separate clubs' IDs distinct. Use the same series name for files that share an ID system. If two different IDs would produce the same reference in one import, conversion stops. For a series called Club, this includes `7` and `csv:Club/7`.
 
 ## Command line
 
@@ -62,7 +64,7 @@ Use `--mode auto` (the default), `race` or `season` to choose the output. The co
 import { readFile, writeFile } from "node:fs/promises";
 import { readCSV, convert, downloadData } from "csv-to-orr";
 
-const csv = readCSV(await readFile("kart-league.csv", "utf8"));
+const csv = readCSV(await readFile("kart-league.csv"));
 const result = convert(csv, csv.mapping, {
   series: "Fictional Kart League",
   sport: "karting"
@@ -73,7 +75,7 @@ const { name, data } = await downloadData(result);
 await writeFile(name, data, { flag: "wx" });
 ```
 
-`readCSV` returns the headers, rows in `data` and a suggested mapping. To use custom headings, replace `csv.mapping` with a preset such as `{ date: "Day", ref: "Member", position: "Rank" }`. Unmapped columns are ignored.
+`readCSV` accepts UTF-8 bytes or text and returns the headers, rows in `data` and a suggested mapping. A `null` mapping means several headings matched. Set the field to one heading or delete it to skip that field. To use custom headings, replace `csv.mapping` with a preset such as `{ date: "Day", ref: "Member", position: "Rank" }`. Unmapped columns are ignored.
 
 `convert` returns `races`, `season` and `warnings`. The `series` option names the season calendar. `downloadData(result, mode)` returns a filename and a `Uint8Array` using the same output modes as the command line.
 
@@ -92,7 +94,7 @@ Import `csv-to-orr/element` in your browser bundle or copy [csv-to-orr.js](dist/
 </script>
 ```
 
-By default the element offers downloads. Set `action-label` to add a button that sends the converted `File` to your app in a bubbling `orr-ready` event. Add `season-only` to always deliver a ZIP. Set both attributes before mounting the element.
+By default the element offers downloads. Set `action-label` to add a button that sends the converted `File` to your app in a bubbling `orr-ready` event. Add `season-only` to always deliver a ZIP, including when the element offers downloads alone. Set the attributes before mounting the element.
 
 ## Format compatibility
 

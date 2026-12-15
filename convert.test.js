@@ -57,6 +57,48 @@ test("refuses ambiguous or malformed records",()=>{
   ]) assert.throws(()=>convert(readCSV(csv)),pattern);
 });
 
+test("UTF-8 bytes preserve IDs and malformed data fails before conversion",()=>{
+  const text="Racer ID,Place\nCafé,1";
+  assert.deepEqual(readCSV(new TextEncoder().encode("\uFEFF"+text)),readCSV(text));
+  assert.throws(()=>readCSV(Uint8Array.of(0xff)),/utf-8/i);
+  assert.throws(()=>readCSV("Name,Place\n\ud800,1"),/Unicode/);
+});
+
+test("invalid numeric results are caught before rounding can change the result",()=>{
+  for (const [field,value] of [
+    ["Laps","1.0000000000000001"], ["Place","1.5"], ["Points","9007199254740993"],
+    ["Total seconds","-2"], ["Total seconds","0."+"0".repeat(325)+"1"]
+  ]) {
+    const csv=readCSV("Name,"+field+"\nSky,"+value);
+    assert.throws(()=>convert(csv),/Record 2:/);
+  }
+  const csv=readCSV("Name,Place,Laps,Total seconds,Points\nSky,1.0,2.00,9.2,-1.25");
+  const [row]=convert(csv).races[0].classifications[0].entries;
+  assert.deepEqual([row.position,row.lap_count,row.total_time,row.points],[1,2,9.2,-1.25]);
+});
+
+test("calendar keeps same-day and undated races in input order after sorting by date",()=>{
+  const csv=readCSV("Race ID,Date,Place\nfirst,,1\nlate,9999-12-31,1\ntwo,2025-05-07,1\none,2025-05-07,1\nlast,,1");
+  const result=convert(csv);
+  assert.deepEqual(result.season.rounds.map(round=>round.event),["two","one","late","first","last"]);
+});
+
+test("ambiguous header aliases and repeated column assignments require review",()=>{
+  const csv=readCSV("Date,Driver ID,Name,Place,Rank\n2026-01-01,1,A,1,2\n2026-01-01,2,B,2,1");
+  assert.equal(csv.mapping.position,null);
+  assert.throws(()=>convert(csv),/Multiple matching/);
+  assert.throws(()=>convert(csv,{ref:"Place",position:"Place"}),/more than once/);
+  const [race]=convert(csv,{...csv.mapping,position:"Rank"}).races;
+  assert.equal(race.classifications[0].entries[0].participant,"p2");
+});
+
+test("a generated ref and a supplied ref cannot silently join two different IDs across races",()=>{
+  for (const [a,b] of [["1","csv:Club/1"],["csv:Club/1","1"]]) {
+    const csv=readCSV("Date,Driver ID,Name,Place\n2026-01-01,"+a+",A,1\n2026-01-02,"+b+",B,1");
+    assert.throws(()=>convert(csv,csv.mapping,{series:"Club"}),/same reference/);
+  }
+});
+
 test("default 0.6 and explicit 0.5 seasons preserve all race links and results",async()=>{
   const {default:orr}=await import("open-race-record");
   const csv=readCSV("Date,Place,Name\n2026-01-01,1,Jay\n2026-02-01,1,Hen");

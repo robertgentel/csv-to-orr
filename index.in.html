@@ -60,12 +60,12 @@ npx csv-to-orr kart-league.csv --series "Fictional Kart League" --sport karting 
 <pre>import { readCSV, convert, downloadData } from "csv-to-orr";
 import { readFile, writeFile } from "node:fs/promises";
 
-const table = readCSV(await readFile("kart-league.csv", "utf8"));
+const table = readCSV(await readFile("kart-league.csv"));
 const result = convert(table, table.mapping, {
   series: "Fictional Kart League", sport: "karting"
 });
 const { name, data } = await downloadData(result);
-await writeFile(name, data);</pre></details>
+await writeFile(name, data, { flag: "wx" });</pre></details>
 <details><summary>Embed the converter</summary>
 <p>Copy <code>dist/csv-to-orr.js</code> to your site or import <code>csv-to-orr/element</code> in your browser bundle. Serve over HTTPS or localhost for season checksums.</p>
 <pre>&lt;script src="./csv-to-orr.js"&gt;&lt;/script&gt;

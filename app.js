@@ -2,7 +2,7 @@ import viewer from "open-race-record/viewer";
 import styles from "open-race-record/viewer/orr-view.css" with {type:"text"};
 import club from "./examples/club.csv" with {type:"text"};
 import clubPreset from "./examples/club.mapping.json";
-import {columns,readCSV,convert,downloadData,defaultOrrVersion} from "./convert.js";
+import {columns,readCSV,convert,downloadData,defaultOrrVersion,decodeUTF8} from "./convert.js";
 import sample from "./examples/kart-league.csv" with {type:"text"};
 import template from "./importer.html" with {type:"text"};
 
@@ -19,10 +19,10 @@ function mount(host,root) {
     use.hidden=false;
     use.textContent=action;
     $("export").classList.remove("primary");
-    if(host.hasAttribute("season-only")){
-      $("mode").value="season";
-      $("mode").parentElement.hidden=true;
-    }
+  }
+  if(host.hasAttribute("season-only")){
+    $("mode").value="season";
+    $("mode").parentElement.hidden=true;
   }
   let csv,result,revision=0;
   function save(data,name) {
@@ -33,7 +33,11 @@ function mount(host,root) {
     setTimeout(()=>URL.revokeObjectURL(link.href),30000);
   }
   function mapping(){
-    return Object.fromEntries([...$("mapping").querySelectorAll("select")].filter(s=>s.value).map(s=>[s.name,s.value]));
+    return Object.fromEntries([...$("mapping").querySelectorAll("select")].flatMap(s=>
+      s.selectedOptions[0]?.disabled ? [[s.name,null]] : s.value ? [[s.name,s.value]] : []));
+  }
+  function options(){
+    return {series:$("series").value,sport:$("sport").value.trim(),orrVersion:$("version").value};
   }
   function preview(){
     const race=result.races[$("race").selectedIndex];
@@ -41,15 +45,16 @@ function mount(host,root) {
     viewer.enhance($("render"));
   }
   $("race").onchange=preview;
-  function update(){
+  function clearResult(){
     $("output").hidden=true;
     result=undefined;
     $("error").textContent=$("result").textContent=$("warnings").textContent="";
-    use.disabled=$("export").disabled=true;
+    use.disabled=$("export").disabled=$("save").disabled=true;
+  }
+  function update(){
+    clearResult();
     try {
-      const converted=convert(csv,mapping(),{
-        series:$("series").value,sport:$("sport").value.trim(),orrVersion:$("version").value
-      });
+      const converted=convert(csv,mapping(),options());
       const n=converted.races.length;
       if($("mode").value==="race" && n>1) throw Error("Multiple races found. Choose season output.");
       result=converted;
@@ -63,17 +68,23 @@ function mount(host,root) {
       $("result").textContent=n+" race"+(n===1?"":"s")+" · ORR "+result.season.orr+" validated";
       $("warnings").textContent=result.warnings.join(" ");
       $("export").textContent=n>1||$("mode").value==="season"?"Download season ZIP":"Download race JSON";
-      use.disabled=$("export").disabled=false;
-    } catch(e){$("error").textContent=e.message;}
+      use.disabled=$("export").disabled=$("save").disabled=false;
+    } catch(e){clearResult();$("error").textContent=e.message;}
   }
   function mapFields(preset){
     const labels=Object.entries(columns).map(([field,names])=>{
       const label=document.createElement("label"), select=document.createElement("select");
       label.textContent=names[0];
       select.name=field;
+      if (preset[field]===null) {
+        const choose=new Option("Choose a column…","");
+        choose.disabled=true;
+        select.add(choose);
+      }
       select.add(new Option("Skip",""));
       csv.headers.forEach(h=>select.add(new Option(h,h)));
-      select.value=preset[field]??"";
+      if (preset[field]===null) select.selectedIndex=0;
+      else select.value=preset[field]??"";
       label.append(select);
       return label;
     });
@@ -93,13 +104,12 @@ function mount(host,root) {
       previousSettings=undefined;
     }
     const id=++revision;
-    $("editor").hidden=$("output").hidden=true;
+    clearResult();
+    $("editor").hidden=true;
     $("race").replaceChildren();
     $("render").replaceChildren();
-    result=undefined;
-    $("error").textContent="";
     try {
-      const tables=await Promise.all(files.map(async f=>readCSV(await f.text())));
+      const tables=await Promise.all(files.map(async f=>readCSV(new Uint8Array(await f.arrayBuffer()))));
       if(id!==revision) return;
       csv=tables[0];
       if(tables.some(t=>JSON.stringify(t.headers)!==JSON.stringify(csv.headers))) throw Error("All files need the same headers in the same order.");
@@ -133,34 +143,41 @@ function mount(host,root) {
   $("drop").ondragover=e=>{e.preventDefault();$("drop").classList.add("active");};
   $("drop").ondragleave=()=>$("drop").classList.remove("active");
   $("drop").ondrop=e=>{e.preventDefault();$("drop").ondragleave();if(e.dataTransfer.files.length) open([...e.dataTransfer.files]);};
-  $("editor").oninput=update;
+  $("editor").oninput=e=>{
+    if(e.target===$("preset")) return;
+    revision++;
+    update();
+  };
   $("load").onclick=()=>$("preset").click();
   $("preset").onchange=async e=>{
     const file=e.target.files[0];
     e.target.value="";
     if(!file)return;
+    const id=++revision;
+    clearResult();
     try{
-      const preset=JSON.parse(await file.text());
-      convert(csv,preset);
+      const preset=JSON.parse(decodeUTF8(new Uint8Array(await file.arrayBuffer())));
+      if(id!==revision) return;
+      convert(csv,preset,options());
       mapFields(preset);
-    }catch(err){$("error").textContent=err.message;}
+    }catch(err){if(id===revision) $("error").textContent=err.message;}
   };
   $("save").onclick=()=>save(JSON.stringify(mapping(),null,2),"mapping.json");
-  $("export").onclick=async()=>{
-    try{const {data,name}=await downloadData(result,$("mode").value);save(data,name);}
-    catch(e){$("error").textContent=e.message;}
-  };
-  use.onclick=async()=>{
+  async function deliver(button){
     const snapshot=result;
-    use.disabled=true;
+    if(!snapshot) return;
+    button.disabled=true;
     try{
       const {data,name}=await downloadData(snapshot,$("mode").value);
       if(result!==snapshot || !host.isConnected) return;
+      if(button===$("export")) return save(data,name);
       const file=new File([data],name,{type:name.endsWith(".zip")?"application/zip":"application/json"});
       host.dispatchEvent(new CustomEvent("orr-ready",{detail:{file},bubbles:true,composed:true}));
-    }catch(e){$("error").textContent=e.message;}
-    finally{if(result===snapshot) use.disabled=false;}
-  };
+    }catch(e){if(result===snapshot) $("error").textContent=e.message;}
+    finally{if(result===snapshot) button.disabled=false;}
+  }
+  $("export").onclick=()=>deliver($("export"));
+  use.onclick=()=>deliver(use);
 }
 
 class CsvToOrr extends HTMLElement {

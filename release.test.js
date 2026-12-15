@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readFileSync, mkdtempSync, rmSync, writeFileSync} from "node:fs";
+import {existsSync, readFileSync, mkdtempSync, rmSync, writeFileSync} from "node:fs";
 import {join} from "node:path";
 import {tmpdir} from "node:os";
 import {execFileSync} from "node:child_process";
@@ -61,4 +61,26 @@ test("CLI exports a single race in 0.6 by default and 0.5 on request", t=>{
 
 test("ambiguous grouping fails explicitly",()=>{
   assert.throws(()=>convert(readCSV("Date,Place\n2026-01-01,1\n,2")),/dates are missing/);
+});
+
+test("overlapping result and preset paths fail without leaving a misleading output file",t=>{
+  const dir=mkdtempSync(join(tmpdir(),"csv-to-orr-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const output=join(dir,"results.zip");
+  assert.throws(()=>execFileSync(process.execPath,["cli.js","examples/kart-league.csv",
+    "--save-preset",output,"-o",output],{stdio:"pipe"}),e=>/different paths/.test(e.stderr));
+  assert.equal(existsSync(output),false);
+});
+
+test("the CLI rejects invalid UTF-8 in the table or its mapping",t=>{
+  const dir=mkdtempSync(join(tmpdir(),"csv-to-orr-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const source=join(dir,"source.csv"), preset=join(dir,"mapping.json");
+  const bad=Buffer.from([255]);
+  writeFileSync(source,Buffer.concat([Buffer.from("Driver ID,Place\n"),bad,Buffer.from(",1")]));
+  writeFileSync(preset,Buffer.concat([Buffer.from('{"position":"'),bad,Buffer.from('"}')]));
+  for (const args of [[source],["examples/club.csv","--preset",preset]]) {
+    assert.throws(()=>execFileSync(process.execPath,["cli.js",...args,"-o",join(dir,"race.json")],
+      {stdio:"pipe"}),e=>/utf-8/i.test(e.stderr));
+  }
 });
