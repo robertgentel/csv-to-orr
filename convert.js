@@ -1,7 +1,7 @@
 import Papa from "papaparse";
 import {validate,write,writeSeason} from "open-race-record/data";
 
-export const defaultOrrVersion = "0.6";
+export const defaultOrrVersion = "0.7";
 
 export const columns = {
   date:["Date","Race date","Event date"],
@@ -59,7 +59,7 @@ const encode = s=>encodeURIComponent(s);
 const bytes = doc=>new TextEncoder().encode(write(doc));
 
 export function convert(csv, mapping=csv.mapping, {series="CSV import", sport="", orrVersion=defaultOrrVersion}={}) {
-  if(!["0.5","0.6"].includes(orrVersion)) throw Error("Choose ORR 0.5 or 0.6.");
+  if(!["0.5","0.6","0.7"].includes(orrVersion)) throw Error("Choose ORR 0.7, 0.6 or 0.5.");
   if (!mapping || typeof mapping!=="object" || Array.isArray(mapping)) throw Error("Expected a column mapping object.");
   const indexes = {};
   const used = new Set();

@@ -42,17 +42,17 @@ test("batch CLI processes tab and semicolon files and refuses overwrite", t=>{
   const original=readFileSync(path);
   const files=Object.values(unzipSync(original));
   assert.equal(files.length,4);
-  for(const file of files) assert.equal(JSON.parse(new TextDecoder().decode(file)).orr,"0.6");
+  for(const file of files) assert.equal(JSON.parse(new TextDecoder().decode(file)).orr,"0.7");
   assert.throws(run,/EEXIST/);
   assert.deepEqual(original,readFileSync(path));
 });
 
-test("CLI exports a single race in 0.6 by default and 0.5 on request", t=>{
+test("CLI exports a single race in 0.7 by default and legacy versions on request", t=>{
   const dir=mkdtempSync(join(tmpdir(),"csv-to-orr-"));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
-  for(const version of ["0.6","0.5"]){
+  for(const version of ["0.7","0.6","0.5"]){
     const output=join(dir,version+".json");
-    const flags=version==="0.5"?["--orr-version",version]:[];
+    const flags=version==="0.7"?[]:["--orr-version",version];
     execFileSync(process.execPath,["cli.js","examples/club.csv","--preset","examples/club.mapping.json",
       "--sport","karting","-o",output,...flags],{stdio:"pipe"});
     assert.deepEqual(JSON.parse(text(output)),{...JSON.parse(text("examples/club.orr.json")),orr:version});

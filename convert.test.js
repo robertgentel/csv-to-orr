@@ -10,7 +10,7 @@ test("quoted names, ties, missing identities, zeroes and status codes",async()=>
   const {data,name}=await downloadData(result);
   const race=JSON.parse(new TextDecoder().decode(data));
   assert.equal(name,"race.orr.json");
-  assert.equal(race.orr,"0.6");
+  assert.equal(race.orr,"0.7");
   assert.equal(race.participants[0].name,"Lee, J");
   assert.deepEqual(race.participants[1],{id:"p2"});
   assert.deepEqual(race.classifications[0].entries,[
@@ -28,7 +28,7 @@ test("season links, stable refs and checksums",async()=>{
   assert.equal(result.races[0].participants[0].ref,result.races[1].participants[1].ref);
   const zip=unzipSync((await downloadData(result)).data);
   const manifest=JSON.parse(new TextDecoder().decode(zip["collection.orr.json"]));
-  assert.equal(manifest.orr,"0.6");
+  assert.equal(manifest.orr,"0.7");
   assert.equal(manifest.files.length,7);
   for(const file of manifest.files){
     const hash=await crypto.subtle.digest("SHA-256",zip[file.path]);
@@ -99,21 +99,26 @@ test("a generated ref and a supplied ref cannot silently join two different IDs 
   }
 });
 
-test("default 0.6 and explicit 0.5 seasons preserve all race links and results",async()=>{
+test("default 0.7 and explicit 0.6 and 0.5 seasons preserve all race links and results",async()=>{
   const {default:orr}=await import("open-race-record");
   const csv=readCSV("Date,Place,Name\n2026-01-01,1,Jay\n2026-02-01,1,Hen");
   const current=convert(csv);
-  const legacy=convert(csv,csv.mapping,{orrVersion:"0.5"});
-  assert.deepEqual(current,convert(csv,csv.mapping,{orrVersion:"0.6"}));
+  const legacy=convert(csv,csv.mapping,{orrVersion:"0.6"});
+  const oldest=convert(csv,csv.mapping,{orrVersion:"0.5"});
+  assert.deepEqual(current,convert(csv,csv.mapping,{orrVersion:"0.7"}));
   assert.throws(()=>convert(csv,csv.mapping,{orrVersion:"9.9"}), /Choose ORR/);
-  const [a,b]=await Promise.all([current,legacy].map(async result=>
+  const [a,b,c]=await Promise.all([current,legacy,oldest].map(async result=>
     orr.readSeason((await downloadData(result)).data)));
-  assert.equal(a.season.orr,"0.6");
-  assert.equal(b.season.orr,"0.5");
+  assert.equal(a.season.orr,"0.7");
+  assert.equal(b.season.orr,"0.6");
+  assert.equal(c.season.orr,"0.5");
   assert.equal(a.season.calendar.id,b.season.calendar.id);
   assert.deepEqual(a.season.rounds.map(r=>r.event),a.races.map(r=>r.event.id));
-  assert.ok(a.races.every(r=>r.orr==="0.6"));
-  assert.ok(b.races.every(r=>r.orr==="0.5"));
-  assert.deepEqual(a.season,{...b.season,orr:"0.6"});
-  assert.deepEqual(a.races,b.races.map(r=>({...r,orr:"0.6"})));
+  assert.ok(a.races.every(r=>r.orr==="0.7"));
+  assert.ok(b.races.every(r=>r.orr==="0.6"));
+  assert.ok(c.races.every(r=>r.orr==="0.5"));
+  assert.deepEqual(a.season,{...b.season,orr:"0.7"});
+  assert.deepEqual(a.races,b.races.map(r=>({...r,orr:"0.7"})));
+  assert.deepEqual(b.season,{...c.season,orr:"0.6"});
+  assert.deepEqual(b.races,c.races.map(r=>({...r,orr:"0.6"})));
 });

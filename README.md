@@ -98,8 +98,15 @@ By default the element offers downloads. Set `action-label` to add a button that
 
 ## Format compatibility
 
-All exports default to **ORR 0.6**. If an older reader requires ORR 0.5, choose **0.5 (legacy)** under **ORR version**, pass `--orr-version 0.5` on the command line or use `convert(csv, csv.mapping, { orrVersion: "0.5" })` in JavaScript.
+All exports default to **ORR 0.7**. For older readers, choose **0.6 (legacy)** or **0.5 (legacy)** under **ORR version**, pass `--orr-version 0.6` or `--orr-version 0.5` on the command line, or use `convert(csv, csv.mapping, { orrVersion: "0.6" })` or `{ orrVersion: "0.5" }` in JavaScript.
 
 Season ZIPs support up to 4,094 races. Both the compressed and expanded archive must fit within 64 MiB.
 
-[ORR guide](https://robertgentel.github.io/open-race-record/spec/guide.html) · [Open a file in the viewer](https://robertgentel.github.io/open-race-record/viewer/viewer.html) · [Report an issue](https://github.com/robertgentel/csv-to-orr/issues)
+[Changelog](https://github.com/robertgentel/csv-to-orr/blob/main/CHANGELOG.md) · [Report an issue](https://github.com/robertgentel/csv-to-orr/issues)
+
+## Related projects
+
+- [Open Race Record](https://robertgentel.github.io/open-race-record/spec/guide.html) documents the format. Drop a race JSON file into the [ORR viewer](https://robertgentel.github.io/open-race-record/demo/) to inspect the results.
+- [RaceRank Lab](https://madlab.github.io/RaceRank-Lab/) compares rating models on your season ZIP.
+
+Created by [Robert Gentel](https://madlab.com/is/robertgentel) with support from [MadLab](https://madlab.com).

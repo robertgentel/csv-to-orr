@@ -10,8 +10,8 @@ try {
     sport:{type:"string"},series:{type:"string"},mode:{type:"string"},"orr-version":{type:"string"},help:{type:"boolean",short:"h"}
   }});
   if(values.help || !positionals.length) {
-    console.log("csv-to-orr FILE.csv [MORE.csv ...] [-o PATH] [--mode auto|race|season] [--orr-version 0.6|0.5] [--preset FILE] [--save-preset FILE] [--series NAME] [--sport SPORT]");
-    console.log("Defaults to ORR "+defaultOrrVersion+". Use --orr-version 0.5 for older readers.");
+    console.log("csv-to-orr FILE.csv [MORE.csv ...] [-o PATH] [--mode auto|race|season] [--orr-version 0.7|0.6|0.5] [--preset FILE] [--save-preset FILE] [--series NAME] [--sport SPORT]");
+    console.log("Defaults to ORR "+defaultOrrVersion+". Use --orr-version 0.6 or 0.5 for older readers.");
     if(!values.help) process.exitCode=1;
   } else {
     const preset=values.preset ? JSON.parse(decodeUTF8(await readFile(values.preset))) : undefined;
