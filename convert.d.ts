@@ -1,6 +1,6 @@
 import type { Race, DocumentRecord } from "open-race-record/data";
 
-export type OrrVersion = "0.7" | "0.6" | "0.5";
+export type OrrVersion = "0.11" | "0.7" | "0.6" | "0.5";
 export type Severity = "error" | "warning" | "info";
 export type Field = "event" | "title" | "date" | "group" | "heat" | "ref" | "number" | "name" | "firstName" | "lastName" |
   "callsign" | "team" | "members" | "position" | "classPosition" | "start" | "status" | "laps" | "seconds" | "bestLap" |

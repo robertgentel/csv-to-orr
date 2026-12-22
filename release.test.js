@@ -50,7 +50,7 @@ test("batch CLI processes tab and semicolon files and refuses overwrite", t=>{
 test("CLI exports a single race in 0.7 by default and legacy versions on request", t=>{
   const dir=mkdtempSync(join(tmpdir(),"csv-to-orr-"));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
-  for(const version of ["0.7","0.6","0.5"]){
+  for(const version of ["0.11","0.7","0.6","0.5"]){
     const output=join(dir,version+".json");
     const flags=version==="0.7"?[]:["--orr-version",version];
     execFileSync(process.execPath,["cli.js","examples/club.csv","--preset","examples/club.mapping.json",
