@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0
+
+- Read exports from timing programs and spreadsheets. The [table of what it reads](README.md#what-it-reads) covers
+  encodings, headings in eight languages, printed places, times and dates, title lines, several tables in one
+  file, heats, lap and round columns, teams and car numbers.
+- Added `readTables`, `suggestPlan` and `previewImport` for [importers](README.md#javascript). They report every
+  problem with its line and column, before anything is saved, and trace each result to its rows. TypeScript declarations included.
+- The converter page and command line use the new reader. `--check` lists problems without writing a file.
+  Both now list every column with values that is left out.
+- The command line and embedded element refuse to save while a problem needs fixing. They used to stop at the first one.
+- `readCSV` and `convert` are unchanged, and presets saved by earlier versions still load.
+
 ## 0.5.0
 
 - The browser converter, embedded importer, command line and JavaScript API now write ORR 0.7 by default. The sample race and season use the same format.

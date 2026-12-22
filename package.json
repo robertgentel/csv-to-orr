@@ -1,6 +1,6 @@
 {
   "name": "csv-to-orr",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "type": "module",
   "bin": {
     "csv-to-orr": "./cli.js"
@@ -36,16 +36,25 @@
   ],
   "main": "./convert.js",
   "exports": {
-    ".": "./convert.js",
+    ".": {
+      "types": "./convert.d.ts",
+      "default": "./convert.js"
+    },
     "./element": "./dist/csv-to-orr.js",
     "./standalone": "./dist/index.html",
     "./package.json": "./package.json"
   },
   "files": [
     "convert.js",
+    "convert.d.ts",
+    "table.js",
+    "preview.js",
+    "headings.js",
+    "values.js",
     "cli.js",
     "examples/",
     "dist/",
     "NOTICE"
-  ]
+  ],
+  "types": "./convert.d.ts"
 }

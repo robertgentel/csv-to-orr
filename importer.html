@@ -9,7 +9,8 @@ button,.button{cursor:pointer;font-weight:600;font-size:14px}button:hover,.butto
 label{font-size:14px;font-weight:600}label input,label select{width:100%;display:block;font-weight:400;margin-top:4px}
 #drop{border:2px dashed #9ab8b2;text-align:center;padding:35px 14px}#drop.active{background:#dfefe6}
 #preview{overflow:auto}#preview table{border-collapse:collapse;font-size:14px;width:100%;text-align:left;margin-top:18px}#preview th,#preview td{white-space:nowrap;border-bottom:1px solid #dee6e4;padding:8px}#preview th{background:#edf4f1}
-#error{color:#9b3618}footer{margin-top:22px}#preset{max-width:210px}#warnings{color:#8a5018}
+#error{color:#9b3618}footer{margin-top:22px}#preset{max-width:210px}#problems{list-style:none;margin:14px 0 0;padding:0;font-size:14px;max-height:300px;overflow:auto}#problems li{padding:7px 0;border-top:1px solid #e4ebe9;overflow-wrap:anywhere}#problems .error strong{color:#9b3618}#problems .warning strong{color:#8a5018}
+label.check{display:flex;align-items:center;gap:8px}label.check input{width:20px;height:20px;margin:0}label[hidden]{display:none}
 #start section{min-width:0}#start details{padding:0;border:0;margin:8px 0 0;font-size:13px;color:#476563}#start pre{overflow:auto;background:#edf4f1;padding:10px;margin:6px 0 0}
 #start{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
 #start section{margin:0;background:white;border-radius:16px;box-shadow:0 4px 14px #122c2610;padding:24px}
@@ -38,8 +39,8 @@ details section+section{border-top:1px solid #d7dfdd;padding-top:18px}
 <div id="start">
 <section id="drop">
 <svg width="42" height="42" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 26V5m-8 8 8-8 8 8M6 23v8q0 4 4 4h20q4 0 4-4v-8"/></svg>
-<h2>Drop CSV or TSV files here</h2><p>Use one row per entrant, race and class. Match headers across files.</p>
-<button class="primary" id="choose">Choose files</button><input hidden multiple id="files" type="file" accept=".csv,.tsv"></section>
+<h2>Drop CSV or TSV files here</h2><p>Results from a timing program or a spreadsheet. Match headings across files.</p>
+<button class="primary" id="choose">Choose files</button><input hidden multiple id="files" type="file" accept=".csv,.tsv,.txt"></section>
 <section><h2>Try an example</h2>
 <div class="example"><div><button id="sample">Kart League →</button><small>16 races · 6 drivers · 80 results</small></div><button class="download" id="sample-download" aria-label="Download Kart League CSV">Download CSV</button></div><details><summary>Preview CSV rows</summary><pre id="sample-rows"></pre></details>
 <div class="example"><div><button id="club">Spring Open →</button><small>1 race · 2 classes · Tied finishes</small></div><button class="download" id="club-download" aria-label="Download Spring Open CSV">Download CSV</button></div><details><summary>Preview CSV rows</summary><pre id="club-rows"></pre></details>
@@ -47,7 +48,17 @@ details section+section{border-top:1px solid #d7dfdd;padding-top:18px}
 <div id="editor" hidden>
 <details id="fields"><summary>Review columns · <span id="summary"></span></summary><section><div class="row"><small>First five rows</small></div><div id="preview"></div></section>
 <section><div class="row"><h2>Match columns</h2><div><button id="load">Load preset</button> <input id="preset" type="file" accept=".json" hidden><button id="save">Save preset</button></div></div>
-<p>Choose a stable racer ID to link competitors across races. Use a race ID for multiple races on one day.</p>
+<p>Match a racer ID to link competitors across races, and a race ID when several races share a day.</p>
+<div class="grid">
+<label hidden>Table in this file<select id="table"></select></label>
+<label hidden>Text encoding<select id="encoding"><option value="" disabled>Choose…</option><option value="windows-1252">Western European (Windows-1252)</option><option value="windows-1250">Central European (Windows-1250)</option><option value="windows-1251">Cyrillic (Windows-1251)</option><option value="windows-1253">Greek (Windows-1253)</option><option value="windows-1254">Turkish (Windows-1254)</option><option value="shift_jis">Japanese (Shift JIS)</option><option value="gb18030">Chinese (GB18030)</option><option value="big5">Chinese (Big5)</option><option value="euc-kr">Korean (EUC-KR)</option></select></label>
+<label>Decimal mark<select id="decimal"><option value="" disabled>Choose…</option><option value=".">Point, 83.456</option><option value=",">Comma, 83,456</option></select></label>
+<label hidden>Dates such as 04/05/2026<select id="dates"><option value="" disabled>Choose…</option><option value="dmy">Day first</option><option value="mdy">Month first</option></select></label>
+<label hidden>The same name in several rows<select id="names"><option value="" disabled>Choose…</option><option value="yes">Is one racer</option><option value="no">Is a different racer each time</option></select></label>
+<label hidden><span id="rounds-label"></span><select id="rounds"><option value="" disabled>Choose…</option><option value="position">Places</option><option value="points">Points</option><option value="time">Times</option><option value="laps">Laps</option><option value="skip">Leave them out</option></select></label>
+<label class="check" hidden><input type="checkbox" id="laps">Import the lap columns</label>
+<label class="check" hidden><input type="checkbox" id="elapsed">Lap times count from the start</label>
+</div>
 <div id="mapping" class="grid"></div></section>
 </details><section><h2>Export settings</h2><div class="grid">
 <label>Series name<input id="series" value="CSV import"></label>
@@ -55,6 +66,6 @@ details section+section{border-top:1px solid #d7dfdd;padding-top:18px}
 <label>Format<select id="mode"><option value="auto">Automatic</option><option value="race">Single race JSON</option><option value="season">Season ZIP</option></select></label>
 <label>ORR version<select id="version"><option value="0.7">0.7</option><option value="0.6">0.6 (legacy)</option><option value="0.5">0.5 (legacy)</option></select></label>
 </div>
-<footer><strong id="result"></strong><div class="row"><button id="export" class="primary">Download</button><button class="primary" id="use" hidden></button></div></footer><div id="warnings" role="status"></div></section></div>
+<footer><strong id="result" role="status"></strong><div class="row"><button id="export" class="primary">Download</button><button class="primary" id="use" hidden></button></div></footer><ul id="problems" aria-label="Things to check"></ul></section></div>
 <section id="output" hidden><div class="row"><h2>Race preview</h2><select aria-label="Preview race" id="race"></select></div><div id="render"></div></section>
 <p role="alert" id="error"></p>

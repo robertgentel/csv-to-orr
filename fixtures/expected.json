@@ -1,0 +1,408 @@
+{
+  "bom.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "race Zoë Brandt {\"position\":1,\"lap_count\":10}",
+      "race Bo Fenn {\"position\":2,\"lap_count\":9}"
+    ]
+  },
+  "comma-points.csv": {
+    "encoding": "utf-8",
+    "problems": [
+      "error choose-decimal"
+    ],
+    "results": []
+  },
+  "cp1252.csv": {
+    "encoding": "windows-1252",
+    "problems": [
+      "error encoding"
+    ],
+    "results": [
+      "race Zoë Brandt {\"position\":1,\"lap_count\":10}",
+      "race Bo Fenn {\"position\":2,\"lap_count\":9}"
+    ]
+  },
+  "datum-two-days.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "2026-04-12 Ada Quill {\"position\":1}",
+      "2026-04-13 Ada Quill {\"position\":1}"
+    ]
+  },
+  "day-first-dates.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "2026-04-25 Ada Quill {\"position\":1}",
+      "2026-05-04 Ada Quill {\"position\":1}"
+    ]
+  },
+  "dupe-headings.csv": {
+    "encoding": "utf-8",
+    "problems": [
+      "warning repeated-heading line 1 Time (2)",
+      "error choose-column"
+    ],
+    "results": []
+  },
+  "dupe-names.csv": {
+    "encoding": "utf-8",
+    "problems": [
+      "warning repeated-name line 3"
+    ],
+    "results": [
+      "race Sam Reed {\"position\":1,\"lap_count\":10}",
+      "race Sam Reed {\"position\":2,\"lap_count\":9}"
+    ]
+  },
+  "elapsed-laps.csv": {
+    "encoding": "utf-8",
+    "problems": [
+      "error choose-same-racer Driver"
+    ],
+    "results": [
+      "race heat:- Ada Quill {\"laps\":[21.1,20.9,21.3]}",
+      "race heat:- Bo Fenn {\"laps\":[{\"lap\":1,\"time\":22},{\"lap\":3,\"time\":44.5}]}"
+    ]
+  },
+  "empty.csv": {
+    "encoding": "utf-8",
+    "problems": [
+      "error empty"
+    ],
+    "results": []
+  },
+  "finish-is-time.csv": {
+    "encoding": "utf-8",
+    "problems": [
+      "warning unmatched-column Finish"
+    ],
+    "results": [
+      "race Ada Quill {\"lap_count\":4}",
+      "race Bo Fenn {\"lap_count\":4}"
+    ]
+  },
+  "first-last.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "race Ada Quill {\"position\":1,\"lap_count\":10}",
+      "race Bo Fenn {\"position\":2,\"lap_count\":9}"
+    ]
+  },
+  "french.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "race Ada Quill {\"position\":1,\"lap_count\":10,\"total_time\":83.456}"
+    ]
+  },
+  "gap-in-seconds.csv": {
+    "encoding": "utf-8",
+    "problems": [
+      "warning time-order line 3"
+    ],
+    "results": [
+      "race Ada Quill {\"position\":1,\"total_time\":83.456}",
+      "race Bo Fenn {\"position\":2,\"total_time\":1.234}"
+    ]
+  },
+  "german.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "race Jugend Ada Quill {\"position\":1,\"lap_count\":10,\"total_time\":83.456}",
+      "race Profi Bo Fenn {\"position\":1,\"lap_count\":12,\"total_time\":80.1}"
+    ]
+  },
+  "heatrows-noid.csv": {
+    "encoding": "utf-8",
+    "problems": [
+      "error choose-same-racer Name"
+    ],
+    "results": [
+      "race heat:1 Ada Quill {\"position\":1,\"lap_count\":10}",
+      "race heat:1 Bo Fenn {\"position\":2,\"lap_count\":9}",
+      "race heat:2 Bo Fenn {\"position\":1,\"lap_count\":10}",
+      "race heat:2 Ada Quill {\"position\":2,\"lap_count\":9}"
+    ]
+  },
+  "iracing-grid.csv": {
+    "encoding": "utf-8",
+    "problems": [
+      "warning unmatched-column Car ID",
+      "warning unmatched-column Car",
+      "warning unmatched-column Laps Led",
+      "warning unmatched-column League Points"
+    ],
+    "results": [
+      "race GT3 #007 Ada Quill {\"position\":1,\"lap_count\":33,\"start\":2,\"as_published\":{\"Interval\":\"-00.000\"}}",
+      "race LMP #12 Bo Fenn {\"position\":2,\"lap_count\":33,\"start\":1,\"as_published\":{\"Interval\":\"-29.550\"}}"
+    ]
+  },
+  "italian-dutch-pt.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "race A Ada Quill {\"position\":1,\"lap_count\":10}",
+      "race B Bo Fenn {\"position\":1,\"lap_count\":12}"
+    ]
+  },
+  "japanese-utf8.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "race 架空 太郎 {\"position\":1,\"lap_count\":10}"
+    ]
+  },
+  "lapcolumns.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "race Ada Quill {\"position\":1}",
+      "race heat:- Ada Quill {\"laps\":[21.1,20.9,21]}"
+    ]
+  },
+  "laprows-laps.csv": {
+    "encoding": "utf-8",
+    "problems": [
+      "warning repeated-name line 3"
+    ],
+    "results": [
+      "race Ada Quill {\"lap_count\":1,\"total_time\":21.1}",
+      "race Ada Quill {\"lap_count\":2,\"total_time\":42}",
+      "race Bo Fenn {\"lap_count\":1,\"total_time\":22}"
+    ]
+  },
+  "laprows-noid.csv": {
+    "encoding": "utf-8",
+    "problems": [
+      "error choose-same-racer Pilot"
+    ],
+    "results": [
+      "race heat:- Ada Quill {\"laps\":[21.1,20.9]}",
+      "race heat:- Bo Fenn {\"laps\":[22]}"
+    ]
+  },
+  "laps-behind.csv": {
+    "encoding": "utf-8",
+    "problems": [
+      "error bad-laps line 4 Laps"
+    ],
+    "results": [
+      "race Ada Quill {\"position\":1,\"lap_count\":10}",
+      "race Bo Fenn {\"position\":2,\"as_published\":{\"Laps\":\"+1 Lap\"},\"lap_count\":9}"
+    ]
+  },
+  "leading-zero.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "race #007 Ada Quill {\"position\":1}",
+      "race #7 Bo Fenn {\"position\":2}"
+    ]
+  },
+  "multiheat.csv": {
+    "encoding": "utf-8",
+    "problems": [
+      "error choose-rounds R1"
+    ],
+    "results": []
+  },
+  "orbits-like.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "race Rotax #007 Ada Quill {\"position\":1,\"lap_count\":12,\"total_time\":782.114,\"marks\":{\"best_lap\":63.991},\"as_published\":{\"Pos\":\"1\"}}",
+      "race Senior #12 Bo Fenn {\"position\":1,\"lap_count\":12,\"total_time\":783.348,\"marks\":{\"best_lap\":64.01},\"as_published\":{\"Diff\":\"1.234\",\"Gap\":\"1.234\",\"Pos\":\"2\"}}"
+    ]
+  },
+  "per-class-columns.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "race A Ada Quill {\"position\":1,\"lap_count\":10,\"as_published\":{\"Overall Pos\":\"1\"}}",
+      "race B Bo Fenn {\"position\":1,\"lap_count\":9,\"as_published\":{\"Overall Pos\":\"2\"}}"
+    ]
+  },
+  "pipe.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "race Ada Quill {\"position\":1,\"lap_count\":10}",
+      "race Bo Fenn {\"position\":2,\"lap_count\":9}"
+    ]
+  },
+  "preamble.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "race Ada Quill {\"position\":1,\"lap_count\":10}",
+      "race Bo Fenn {\"position\":2,\"lap_count\":9}"
+    ]
+  },
+  "printed-values.csv": {
+    "encoding": "utf-8",
+    "problems": [
+      "warning near-status line 6 Pos"
+    ],
+    "results": [
+      "race Ada Quill {\"position\":1,\"lap_count\":12,\"total_time\":83.456}",
+      "race Bo Fenn {\"position\":2,\"lap_count\":12,\"as_published\":{\"Time\":\"+1.234\"},\"total_time\":84.69}",
+      "race Cy Moss {\"position\":2,\"lap_count\":11,\"as_published\":{\"Time\":\"+1 Lap\"}}",
+      "race Flo Penn {\"position\":5,\"lap_count\":10,\"total_time\":91.002}",
+      "race Di Marsh {\"lap_count\":4,\"status\":\"dnf\"}",
+      "race Ed Roe {\"status\":\"nc\",\"as_published\":{\"Pos\":\"WD\"}}",
+      "race Gil Tate {\"lap_count\":12,\"total_time\":80,\"status\":\"dq\"}"
+    ]
+  },
+  "quotes-newline.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "race Quill, Ada \"Ace\"\nJr {\"position\":1}"
+    ]
+  },
+  "ragged.csv": {
+    "encoding": "utf-8",
+    "problems": [
+      "warning missing-cells line 3"
+    ],
+    "results": [
+      "race Ada Quill {\"position\":1,\"lap_count\":10}",
+      "race Bo Fenn {\"position\":2}"
+    ]
+  },
+  "repeated-header.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "race A Ada Quill {\"status\":\"dnf\"}",
+      "race B Bo Fenn {\"status\":\"dnf\"}"
+    ]
+  },
+  "rotorhazard.csv": {
+    "encoding": "utf-8",
+    "problems": [
+      "warning unmatched-column Avg.",
+      "warning unmatched-column Consecutive"
+    ],
+    "results": [
+      "race Zip (A) {\"position\":1,\"lap_count\":10,\"total_time\":210.1,\"marks\":{\"best_lap\":19.9}}"
+    ]
+  },
+  "section-titles.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "race Junior Ada Quill {\"position\":1,\"lap_count\":10}",
+      "race Senior Bo Fenn {\"position\":1,\"lap_count\":12}"
+    ]
+  },
+  "sep-line.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "race Ada Quill {\"position\":1,\"lap_count\":10}",
+      "race Bo Fenn {\"position\":2,\"lap_count\":9}"
+    ]
+  },
+  "sjis-japanese.csv": {
+    "encoding": "shift_jis",
+    "problems": [
+      "error encoding"
+    ],
+    "results": [
+      "race 架空 太郎 {\"position\":1,\"lap_count\":10}"
+    ]
+  },
+  "spanish.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "race A Ada Quill {\"position\":1,\"lap_count\":10,\"points\":25}"
+    ]
+  },
+  "stray-quote.csv": {
+    "encoding": "utf-8",
+    "problems": [
+      "error quote line 2"
+    ],
+    "results": [
+      "race Ada Quill\n2,Bo Fenn {\"position\":1}"
+    ]
+  },
+  "team.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "race Night Owls {\"position\":1,\"lap_count\":40}"
+    ]
+  },
+  "time-header.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "race Ada Quill {\"position\":1,\"total_time\":83.456}",
+      "race Bo Fenn {\"position\":2,\"as_published\":{\"Time\":\"+1.234\"},\"total_time\":84.69}"
+    ]
+  },
+  "time-quotes.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "race Ada Quill {\"total_time\":83.456}"
+    ]
+  },
+  "trailing-total.csv": {
+    "encoding": "utf-8",
+    "problems": [
+      "warning total-row line 4"
+    ],
+    "results": [
+      "race Ada Quill {\"lap_count\":10,\"points\":25}",
+      "race Bo Fenn {\"lap_count\":9,\"points\":18}"
+    ]
+  },
+  "two-winners.csv": {
+    "encoding": "utf-8",
+    "problems": [
+      "warning places-restart line 4"
+    ],
+    "results": [
+      "race Ada Quill {\"position\":1}",
+      "race Cy Moss {\"position\":1}",
+      "race Bo Fenn {\"position\":2}",
+      "race Di Marsh {\"position\":2}"
+    ]
+  },
+  "utf16be.csv": {
+    "encoding": "utf-16be",
+    "problems": [],
+    "results": [
+      "race Zoë Brandt {\"position\":1,\"lap_count\":10}",
+      "race Bo Fenn {\"position\":2,\"lap_count\":9}"
+    ]
+  },
+  "utf16le-nobom.csv": {
+    "encoding": "utf-16le",
+    "problems": [],
+    "results": [
+      "race Ada Quill {\"position\":1,\"lap_count\":10}",
+      "race Bo Fenn {\"position\":2,\"lap_count\":9}"
+    ]
+  },
+  "written-dates.csv": {
+    "encoding": "utf-8",
+    "problems": [],
+    "results": [
+      "2026-04-12 Ada Quill {\"position\":1}",
+      "2026-05-12 Ada Quill {\"position\":2}",
+      "2026-06-13 Ada Quill {\"position\":1}",
+      "2026-07-01 Ada Quill {\"position\":1}"
+    ]
+  }
+}
