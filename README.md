@@ -10,7 +10,7 @@ Your files stay on your device. To work offline, download [the standalone page](
 
 1. Choose **Kart League** or **Spring Open** in the converter, or drop in your own files.
 2. Open **Review columns** to check the matches. Save a preset if you use the same headings every week.
-3. Review the race preview and any warnings, then download the result. Choose **Season ZIP** to include a calendar even for a single race.
+3. Work through anything marked **Fix** or **Check**, review the race preview, then download the result. Choose **Season ZIP** to include a calendar even for a single race.
 
 | Example | What to look for | Expected output |
 | --- | --- | --- |
@@ -19,33 +19,40 @@ Your files stay on your device. To work offline, download [the standalone page](
 
 Spring Open uses custom headings. The example button loads the [column preset](examples/club.mapping.json) for you. If you open the CSV yourself, load that preset and set the sport to `karting`.
 
-## Prepare your results
+## What it reads
 
-Use one row per entrant, race and class. This example has two races on the same day. The race ID keeps them separate and the racer ID links each driver across both races.
+Open an export from a timing program or a spreadsheet. The converter suggests what each
+column holds. You confirm it, and nothing is saved while something still needs a decision.
 
-```csv
-Date,Race ID,Class,Racer ID,Name,Place
-2026-04-12,morning,Open,club:7,Avery,1
-2026-04-12,morning,Open,club:9,Lee,2
-2026-04-12,afternoon,Open,club:9,Lee,1
-2026-04-12,afternoon,Open,club:7,Avery,DNF
-```
-
-Use UTF-8 with unique headings and commas, semicolons or tabs as separators. Multiple files form one table and must have the same headings in the same order.
-
-If several headings match a field, choose one in **Review columns** or supply a preset. Each column can fill only one field. Invalid UTF-8 stops the import so a broken character cannot change a racer ID.
-
-| Columns | How the converter uses them |
+| In the file | How it is read |
 | --- | --- |
-| Race ID, Date, Race name | Rows with the same race ID belong together. Without an ID, each date (`YYYY-MM-DD`) defines a race. Without either, all rows form one race. Race names are optional. |
-| Class | Each class gets a separate finish order. |
-| Racer ID, Name, Callsign | A stable ID links results across races. Without one, each row gets a separate identity, even when names match. Names and callsigns are optional. |
-| Place, Status | Places start at 1. Ties share a place. Use `finished`, `DNS`, `DNF`, `DQ`, `DSQ` or `NC` in either column. |
-| Laps, Total seconds, Points | Enter a whole lap count, elapsed time in decimal seconds or a numeric score. Lap counts and times must be at least zero. Negative points are allowed. Blank cells stay empty. |
+| Commas, semicolons, tabs, pipes or a `sep=` line | Detected |
+| UTF-8 and UTF-16 | Detected |
+| Windows-1252, Shift JIS and other older encodings | Shown with a guess. You choose the encoding before saving, because a wrong one changes names. |
+| Headings in English, German, French, Spanish, Italian, Portuguese, Dutch or Japanese | Matched. Any other heading can be matched by hand. |
+| Title lines, repeated headings, section titles, totals and notes | Kept out of the results. A section title becomes the class. |
+| Several tables in one file | Choose one |
+| `1st`, `T2`, `=2`, `2.`, `P1` | Places. Ties share a place. |
+| `DNF`, `DNS`, `DSQ`, `NC`, `Ret` and similar words, in the place, time or status column | Status. `DNQ` and `WD` have no exact ORR status, so they become `nc` and keep the printed word. |
+| `1:23.456`, `1:02:03.4`, `83,456`, `01'23"456`, `3/43.130` | Times, with laps where given |
+| `+1.234`, `+1 Lap` | Worked out from the winner’s result. The printed cell is kept too. |
+| `12.4.2026`, `April 12, 2026`, `2026-04-12T18:30Z` | Dates. For `04/05/2026` you choose the order unless another row settles it. |
+| One row per heat or per lap, lap columns such as `Lap 1`, round columns such as `R1` | Heats and laps. Say whether round columns hold places, points, times or laps. |
+| First and last name columns, car numbers such as `007`, teams with members | Kept as printed |
 
-Each row needs at least one result value. The converter preserves recorded results and marks finish orders as unpublished. It never infers places from times, awards points or reconstructs heats.
+Every column with values that is left out is listed, so a result never goes missing quietly.
+The converter also warns about signs of a wrong match, such as places that start again from 1
+or a lower place with a shorter time. It never infers places from times or awards points.
 
-IDs such as `club:7` are preserved. For plain IDs such as `7`, the converter uses the series name to keep separate clubs' IDs distinct. Use the same series name for files that share an ID system. If two different IDs would produce the same reference in one import, conversion stops. For a series called Club, this includes `7` and `csv:Club/7`.
+Each racer ID links one person across races. Without one, each race lists its own racers, even
+when names match. For plain IDs such as `7`, the series name keeps separate clubs apart, so use the
+same series name for files that share an ID system. IDs such as `club:7` are kept as they are.
+
+Without a race ID, each date is one race. Without either, the whole file is one race. Multiple
+files form one table and need the same headings in the same order.
+
+Heading names for common timing programs are partly from memory. If an export from yours doesn’t
+match, [open an issue](https://github.com/robertgentel/csv-to-orr/issues) with its heading row and a made-up result.
 
 ## Command line
 
@@ -58,26 +65,61 @@ npx csv-to-orr kart-league.csv --series "Fictional Kart League" --sport karting 
 
 Use `--mode auto` (the default), `race` or `season` to choose the output. The command refuses to overwrite existing files. Save column choices with `--save-preset mapping.json` and reuse them with `--preset mapping.json`.
 
+Add `--check` to list problems without writing anything. Each one names its file, line and column.
+Use `--encoding windows-1252` for an older file and `--table 2` to choose another table.
+
 ## JavaScript
+
+Use the same three steps in your own importer. Nothing touches the file system, network or page,
+and every step returns plain data that can cross to a worker.
 
 ```js
 import { readFile, writeFile } from "node:fs/promises";
-import { readCSV, convert, downloadData } from "csv-to-orr";
+import { readTables, suggestPlan, previewImport, downloadData } from "csv-to-orr";
 
-const csv = readCSV(await readFile("kart-league.csv"));
-const result = convert(csv, csv.mapping, {
-  series: "Fictional Kart League",
-  sport: "karting"
-});
-for (const warning of result.warnings) console.warn(warning);
+const file = readTables(await readFile("kart-league.csv"), { name: "kart-league.csv" });
+const [table] = file.tables;
+const plan = suggestPlan(table);
+const preview = previewImport(table, plan, { series: "Fictional Kart League", sport: "karting" });
 
-const { name, data } = await downloadData(result);
-await writeFile(name, data, { flag: "wx" });
+for (const { severity, message, line, column } of [...file.diagnostics, ...preview.diagnostics])
+  console.log(severity, line ?? "", column ?? "", message);
+if (preview.ok && !file.diagnostics.some(row => row.severity === "error")) {
+  const { name, data } = await downloadData(preview);
+  await writeFile(name, data, { flag: "wx" });
+}
 ```
 
-`readCSV` accepts UTF-8 bytes or text and returns the headers, rows in `data` and a suggested mapping. A `null` mapping means several headings matched. Set the field to one heading or delete it to skip that field. To use custom headings, replace `csv.mapping` with a preset such as `{ date: "Day", ref: "Member", position: "Rank" }`. Unmapped columns are ignored.
+1. **`readTables(input, options)`** takes text or bytes. It returns the `encoding`, `delimiter`,
+   `tables`, `skipped` lines with reasons, and `diagnostics`. Set `encoding`, `delimiter` or `headerLine` to
+   override what it found.
+2. **`suggestPlan(table)`** returns a plan you can show, edit and save as JSON. `null` marks a choice
+   for a person, such as two columns that could both be the place.
+3. **`previewImport(tables, plan, options)`** returns `races`, `season`, all `diagnostics` and `ok`. Rows with
+   an error are left out of the preview and block `ok`. `sources` links each result to its lines in the file.
 
-`convert` returns `races`, `season` and `warnings`. The `series` option names the season calendar. `downloadData(result, mode)` returns a filename and a `Uint8Array` using the same output modes as the command line.
+A plan holds `columns` (a heading for each of the [`fields`](convert.d.ts)), `decimal`, `dateOrder`, `lapColumns`,
+`rounds`, `lapTimes` and `keep`. Use `keep` for columns to store as printed. A diagnostic has a `severity`, a
+stable `code`, a `message` to show, and where they apply a `file`, `line`, `column`, `field` and `value`.
+
+50,000 rows take about two seconds, so run a large import in a worker. Validation uses Ajv, which builds
+code at run time. A page with a content security policy needs `unsafe-eval` for it, or can run the import
+in a worker or process without that policy.
+
+### Strict conversion
+
+`readCSV` and `convert` remain for files you prepare yourself. They accept UTF-8 and one row per
+racer, race and class, and throw at the first problem.
+
+```js
+import { readCSV, convert } from "csv-to-orr";
+
+const csv = readCSV("Name,Place\nAvery,1\nLee,DNF");
+const { races, season, warnings } = convert(csv, csv.mapping, { series: "Club" });
+```
+
+A `null` mapping means several headings matched. Set the field to one heading or delete it to
+skip that field. Places start at 1, dates use `YYYY-MM-DD` and times are decimal seconds.
 
 ## Embed the converter
 
@@ -98,7 +140,7 @@ By default the element offers downloads. Set `action-label` to add a button that
 
 ## Format compatibility
 
-All exports default to **ORR 0.7**. For older readers, choose **0.6 (legacy)** or **0.5 (legacy)** under **ORR version**, pass `--orr-version 0.6` or `--orr-version 0.5` on the command line, or use `convert(csv, csv.mapping, { orrVersion: "0.6" })` or `{ orrVersion: "0.5" }` in JavaScript.
+All exports default to **ORR 0.7**. For older readers, choose **0.6 (legacy)** or **0.5 (legacy)** under **ORR version**, pass `--orr-version 0.6` or `--orr-version 0.5` on the command line, or set `orrVersion: "0.6"` in the options of `previewImport` or `convert`.
 
 Season ZIPs support up to 4,094 races. Both the compressed and expanded archive must fit within 64 MiB.
 
