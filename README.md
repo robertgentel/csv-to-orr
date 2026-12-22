@@ -44,8 +44,9 @@ Every column with values that is left out is listed, so a result never goes miss
 The converter also warns about signs of a wrong match, such as places that start again from 1
 or a lower place with a shorter time. It never infers places from times or awards points.
 
-Each racer ID links one person across races. Without one, each race lists its own racers, even
-when names match. For plain IDs such as `7`, the series name keeps separate clubs apart, so use the
+Racers are never joined because they share a name. Each racer ID links one person across races, and
+without one each race lists its own racers. When a file has one row per heat or lap and neither an ID nor
+a car number, you say whether the same name is one racer in that race. For plain IDs such as `7`, the series name keeps separate clubs apart, so use the
 same series name for files that share an ID system. IDs such as `club:7` are kept as they are.
 
 Without a race ID, each date is one race. Without either, the whole file is one race. Multiple
@@ -66,7 +67,7 @@ npx csv-to-orr kart-league.csv --series "Fictional Kart League" --sport karting 
 Use `--mode auto` (the default), `race` or `season` to choose the output. The command refuses to overwrite existing files. Save column choices with `--save-preset mapping.json` and reuse them with `--preset mapping.json`.
 
 Add `--check` to list problems without writing anything. Each one names its file, line and column.
-Use `--encoding windows-1252` for an older file and `--table 2` to choose another table.
+If one name is one racer across heats, add `--match-names`. Use `--encoding windows-1252` for an older file and `--table 2` to choose another table.
 
 ## JavaScript
 
@@ -99,8 +100,9 @@ if (preview.ok && !file.diagnostics.some(row => row.severity === "error")) {
    an error are left out of the preview and block `ok`. `sources` links each result to its lines in the file.
 
 A plan holds `columns` (a heading for each of the [`fields`](convert.d.ts)), `decimal`, `dateOrder`, `lapColumns`,
-`rounds`, `lapTimes` and `keep`. Use `keep` for columns to store as printed. A diagnostic has a `severity`, a
-stable `code`, a `message` to show, and where they apply a `file`, `line`, `column`, `field` and `value`.
+`rounds`, `lapTimes`, `matchNames` and `keep`. Use `keep` for columns to store as printed. A diagnostic has a `severity`, a
+stable `code`, an English `message`, and where they apply a `file`, `line`, `column`, `field` and `value`. To translate
+a message, use the `code` with `reason`, which names why a cell was refused, and `values`, which holds any count, status or racer it mentions.
 
 50,000 rows take about two seconds, so run a large import in a worker. Validation uses Ajv, which builds
 code at run time. A page with a content security policy needs `unsafe-eval` for it, or can run the import

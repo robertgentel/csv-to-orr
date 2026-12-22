@@ -10,6 +10,8 @@ export const fields = Object.fromEntries(Object.entries(allFields)
 const resultFields = ["position","classPosition","status","laps","seconds","bestLap","points","lapTime"];
 const roundValues = ["position","points","time","laps"];
 const statusOnly = /^[-–—]+$/;
+// The reason a cell was refused, as a stable name an application can translate.
+const reasonOf = message => message.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const encode = text => encodeURIComponent(text);
 const attempt = read => { try { return read(); } catch { return null; } };
 
@@ -51,6 +53,25 @@ function plausible(field, values, rows, decimal, heading) {
   }
 }
 
+// With one row per heat or lap, something has to say which rows are one racer.
+// An ID or a car number does. A name alone does not, so a person decides.
+function namesDecide({columns = {}}, headers) {
+  const has = field => headers.includes(columns[field]);
+  return (has("heat") || has("lapTime")) && !has("ref") && !has("number");
+}
+function repeatsNames({columns}, tables) {
+  const seen = new Set();
+  for (const {headers,rows} of tables) {
+    const at = ["event","date","group","name","firstName","lastName","callsign","team"].map(field => headers.indexOf(columns[field]));
+    for (const {cells} of rows) {
+      const key = JSON.stringify(at.map(i => cells[i]));
+      if (seen.has(key)) return true;
+      seen.add(key);
+    }
+  }
+  return false;
+}
+
 export function suggestPlan(table) {
   const {headers,rows} = table;
   const column = header => rows.map(row => row.cells[headers.indexOf(header)]).filter(Boolean);
@@ -90,6 +111,7 @@ export function suggestPlan(table) {
       .filter(Boolean).map(([,a,b]) => Number(a) > 12 ? "dmy" : Number(b) > 12 ? "mdy" : null).filter(Boolean));
     plan.dateOrder = orders.size === 1 ? [...orders][0] : null;
   }
+  if (namesDecide(plan,headers) && repeatsNames(plan,[table])) plan.matchNames = null;
   if (columns.lapTime && columns.lapNumber) {
     const times = new Map();
     const who = columns.ref ?? columns.name ?? columns.callsign ?? columns.number;
@@ -154,10 +176,17 @@ export function previewImport(input, plan, {series = "CSV import",sport = "",orr
   const {index,used,lapColumns,rounds,keep} = checkPlan(plan,headers,report);
   if (diagnostics.length) return finish();
 
+  const byName = namesDecide(plan,headers);
+  if (byName && plan.matchNames !== true && (plan.matchNames !== false || index.lapTime !== undefined) && repeatsNames(plan,tables)) {
+    report("error","choose-same-racer","The same name is in several rows and there is no racer ID or number. Say whether one name is one racer, or match an ID.",
+      {field:"name",column:plan.columns.name ?? plan.columns.callsign});
+    return finish();
+  }
+
   headers.forEach((header,at) => {
     if (used.has(header)) return;
     const count = tables.reduce((sum,{rows}) => sum + rows.filter(row => row.cells[at]).length,0);
-    if (count) report("warning","unmatched-column","The column " + header + " is left out. " + count + (count === 1 ? " cell has a value." : " cells have values."),{column:header});
+    if (count) report("warning","unmatched-column","The column " + header + " is left out. " + count + (count === 1 ? " cell has a value." : " cells have values."),{column:header,values:{count}});
   });
 
   const decimal = plan.decimal ?? ".", events = new Map(), rawRefs = new Map();
@@ -170,16 +199,16 @@ export function previewImport(input, plan, {series = "CSV import",sport = "",orr
   for (const table of tables) for (const row of table.rows) {
     const place = {...(table.file !== undefined && {file:table.file}),line:row.line};
     let bad = false;
-    function fail(code, message, field, value) {
+    function fail(code, message, field, value, reason) {
       bad = true;
-      report("error",code,message,{...place,...(field && {field,column:headers[index[field]]}),...(value !== undefined && {value})});
+      report("error",code,message,{...place,...(field && {field,column:headers[index[field]]}),...(value !== undefined && {value}),...(reason && {reason})});
     }
     const get = field => index[field] === undefined ? "" : row.cells[index[field]];
     function read(field, parse) {
       const value = get(field);
       if (!value) return;
       try { return parse(value); }
-      catch (error) { fail("bad-" + field,error.message + ".",field,value); }
+      catch (error) { fail("bad-" + field,error.message + ".",field,value,reasonOf(error.message)); }
     }
     if (row.width > row.expected) { fail("extra-cells","This row has more cells than headings. A name containing the separator needs quotes."); continue; }
     if (row.width < row.expected) report("warning","missing-cells","This row has fewer cells than headings.",place);
@@ -207,7 +236,7 @@ export function previewImport(input, plan, {series = "CSV import",sport = "",orr
       if (rawRefs.has(ref) && rawRefs.get(ref) !== raw) fail("racer-id","Two racer IDs would become the same reference. Use one ID format.","ref",raw);
       else rawRefs.set(ref,raw);
     }
-    const identity = ref ?? (byHeat ? JSON.stringify([number,name,callsign]) : Symbol());
+    const identity = ref ?? (byHeat && (!byName || plan.matchNames) ? JSON.stringify([number,name,callsign]) : Symbol());
     if (byHeat && !ref && !name && !callsign && !number) fail("no-racer","This row names no racer.");
 
     // What
@@ -217,7 +246,7 @@ export function previewImport(input, plan, {series = "CSV import",sport = "",orr
       if (!found.printed) return;
       printed[headers[index[field]]] = found.printed;
       report("warning","near-status",found.printed + " has no exact status in ORR. It is stored as " + found.status.toUpperCase() + " with the printed word.",
-        {...place,field,column:headers[index[field]],value:found.printed});
+        {...place,field,column:headers[index[field]],value:found.printed,values:{status:found.status}});
     }
     const useClass = index.classPosition !== undefined && index.group !== undefined;
     const placeField = useClass || index.position === undefined ? "classPosition" : "position";
@@ -258,7 +287,7 @@ export function previewImport(input, plan, {series = "CSV import",sport = "",orr
     if (best?.seconds !== undefined) result.marks = {best_lap:best.seconds};
     const points = read("points",value => readNumber(value,decimal));
     if (points !== undefined) result.points = points;
-    if (statuses.size > 1) fail("two-statuses","This row has two different statuses: " + [...statuses].join(" and ").toUpperCase() + ".");
+    if (statuses.size > 1) fail("two-statuses","This row has two different statuses: " + [...statuses].join(" and ").toUpperCase() + ".",undefined,[...statuses].join(" "));
     if (statuses.size) result.status = [...statuses][0];
     const lapTimes = [];
     for (const {header,at,lap} of lapColumns) {
@@ -267,7 +296,7 @@ export function previewImport(input, plan, {series = "CSV import",sport = "",orr
       try {
         const {seconds} = readTime(value,decimal) ?? {};
         if (seconds !== undefined) lapTimes.push({lap,time:seconds});
-      } catch (error) { bad = true; report("error","bad-lap",error.message + ".",{...place,column:header,value}); }
+      } catch (error) { bad = true; report("error","bad-lap",error.message + ".",{...place,column:header,value,reason:reasonOf(error.message)}); }
     }
     if (lapRows) {
       const seconds = read("lapTime",value => readTime(value,decimal))?.seconds;
@@ -286,7 +315,7 @@ export function previewImport(input, plan, {series = "CSV import",sport = "",orr
         const {position,status,seconds,points,lap_count} = read;
         const cell = Object.fromEntries(Object.entries({position,status,total_time:seconds,points,lap_count}).filter(([,item]) => item !== undefined));
         if (Object.keys(cell).length) roundResults.push([header,cell]);
-      } catch (error) { bad = true; report("error","bad-round",error.message + ".",{...place,column:header,value}); }
+      } catch (error) { bad = true; report("error","bad-round",error.message + ".",{...place,column:header,value,reason:reasonOf(error.message)}); }
     }
     const hasResult = Object.keys(result).some(key => key !== "start") || gap !== undefined || down !== undefined;
     if (!bad && !hasResult && !lapTimes.length && !roundResults.length) fail("no-result","This row has no result in the matched columns.");
@@ -374,12 +403,12 @@ export function previewImport(input, plan, {series = "CSV import",sport = "",orr
       const ordered = placed.slice().sort((a,b) => a.position - b.position);
       const odd = ordered.find((row,i) => i && row.position > ordered[i - 1].position && row.total_time !== undefined && ordered[i - 1].total_time !== undefined &&
         row.lap_count === ordered[i - 1].lap_count && row.total_time < ordered[i - 1].total_time);
-      if (odd) report("warning","time-order",label(odd.participant) + " has a lower place and a shorter time than the racer ahead. Check that the column holds total times, not gaps.",{...scope,file:odd.file,line:odd.line});
+      if (odd) report("warning","time-order",label(odd.participant) + " has a lower place and a shorter time than the racer ahead. Check that the column holds total times, not gaps.",{...scope,file:odd.file,line:odd.line,values:{racer:label(odd.participant)}});
       const names = new Map();
       for (const row of rows) {
         const {ref,name:text,callsign,number} = byId.get(row.participant);
         const key = !ref && (text || callsign) && JSON.stringify([text,callsign,number]);
-        if (key && names.has(key)) report("warning","repeated-name",label(row.participant) + " appears twice. Each row is kept as a separate racer.",{...scope,file:row.file,line:row.line});
+        if (key && names.has(key)) report("warning","repeated-name",label(row.participant) + " appears twice. Each row is kept as a separate racer.",{...scope,file:row.file,line:row.line,values:{racer:label(row.participant)}});
         else if (key) names.set(key,row);
       }
       for (const row of rows) { delete row.line; delete row.file; }
@@ -403,12 +432,12 @@ export function previewImport(input, plan, {series = "CSV import",sport = "",orr
     function lapList(laps, elapsed, who) {
       const numbered = laps.every(({lap}) => lap !== undefined);
       const list = numbered ? laps.slice().sort((a,b) => a.lap - b.lap) : laps;
-      if (numbered && list.some(({lap},i) => i && lap === list[i - 1].lap)) report("error","repeated-lap",who + " has the same lap number twice.",where);
+      if (numbered && list.some(({lap},i) => i && lap === list[i - 1].lap)) report("error","repeated-lap",who + " has the same lap number twice.",{...where,values:{racer:who}});
       let before = 0;
       const times = list.map(({time}) => {
         const own = elapsed ? round(time - before) : time;
         if (elapsed) before = time;
-        if (own < 0) report("error","elapsed-laps",who + " has elapsed lap times that go backwards.",where);
+        if (own < 0) report("error","elapsed-laps",who + " has elapsed lap times that go backwards.",{...where,values:{racer:who}});
         return Math.max(own,0);
       });
       return numbered && list.some(({lap},i) => lap !== i + 1) ? list.map(({lap},i) => ({lap,time:times[i]})) : times;
@@ -429,11 +458,11 @@ export function previewImport(input, plan, {series = "CSV import",sport = "",orr
   const count = (n,one,many) => n + " " + (n === 1 ? one : many);
   const unnamed = people.filter(person => !person.name && !person.callsign).length;
   const loose = people.filter(person => !person.ref).length;
-  if (unnamed) report("warning","unnamed",count(unnamed,"racer has","racers have") + " no name.");
-  if (loose) report("info","no-racer-id",count(loose,"racer has","racers have") + " no racer ID, so results in different races are not linked.");
+  if (unnamed) report("warning","unnamed",count(unnamed,"racer has","racers have") + " no name.",{values:{count:unnamed}});
+  if (loose) report("info","no-racer-id",count(loose,"racer has","racers have") + " no racer ID, so results in different races are not linked.",{values:{count:loose}});
   if (races.some(race => !race.event.date)) report("info","undated","Races without a date can't be placed on a calendar.");
-  if (computed) report("info","computed",count(computed,"time or lap count was","times or lap counts were") + " worked out from the winner's result. The printed cells are kept.");
-  if (kept) report("info","kept",count(kept,"cell is","cells are") + " kept as printed.");
+  if (computed) report("info","computed",count(computed,"time or lap count was","times or lap counts were") + " worked out from the winner's result. The printed cells are kept.",{values:{count:computed}});
+  if (kept) report("info","kept",count(kept,"cell is","cells are") + " kept as printed.",{values:{count:kept}});
   const season = {orr:orrVersion,kind:"season",calendar:{id:seriesId,name:series.trim()},season:{id:"season"},
     rounds:races.map(({event},i) => JSON.parse(JSON.stringify({id:"r" + (i + 1),event:event.id,date:event.date,status:"run"})))};
   const check = validate(season);

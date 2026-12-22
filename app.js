@@ -44,6 +44,7 @@ function mount(host,root) {
     if(plan.keep?.length) next.keep=plan.keep.filter(header=>!Object.values(next.columns).includes(header));
     if(plan.lapColumns?.length && $("laps").checked) next.lapColumns=plan.lapColumns;
     if(plan.rounds && $("rounds").value!=="skip") next.rounds={columns:plan.rounds.columns,value:$("rounds").value || null};
+    if(!$("names").parentElement.hidden) next.matchNames=$("names").value===""?null:$("names").value==="yes";
     if(next.columns.lapTime) next.lapTimes=$("elapsed").checked?"elapsed":"lap";
     return next;
   }
@@ -132,6 +133,8 @@ function mount(host,root) {
     $("rounds").parentElement.hidden=!plan.rounds;
     $("rounds").value=plan.rounds?.value ?? "";
     $("rounds-label").textContent=(plan.rounds?.columns.join(", ") ?? "")+" hold";
+    $("names").parentElement.hidden=plan.matchNames===undefined;
+    $("names").value=plan.matchNames===true?"yes":plan.matchNames===false?"no":"";
     $("elapsed").parentElement.hidden=!headers.length || !plan.columns?.lapTime;
     $("elapsed").checked=plan.lapTimes==="elapsed";
     const table=document.createElement("table");
@@ -213,6 +216,12 @@ function mount(host,root) {
       catch(err){clearResult();$("error").textContent=err.message;}
       return;
     }
+    // Matching a heat, an ID or a number can raise or settle the question of names.
+    if(["heat","lapTime","ref","number","name"].includes(e.target.name)){
+      const asked=previewImport(tables,{...readPlan(),matchNames:undefined},options()).diagnostics.some(row=>row.code==="choose-same-racer");
+      if($("names").parentElement.hidden && asked) $("names").value="";
+      $("names").parentElement.hidden=!asked;
+    }
     if(e.target.name==="lapTime") $("elapsed").parentElement.hidden=!e.target.value;
     if(e.target.name==="date"){
       // A new date column may need its own day and month order.
@@ -237,7 +246,7 @@ function mount(host,root) {
       const saved=preset.columns ? preset : {columns:preset};
       const wrong=Object.entries(saved.columns).find(([field,header])=>!Object.hasOwn(fields,field) || (header!==null && !tables[0].headers.includes(header)));
       if(wrong) throw Error("The preset names "+wrong[1]+" for "+wrong[0]+", which this file does not have.");
-      mapFields({decimal:plan.decimal,dateOrder:plan.dateOrder,...saved});
+      mapFields({decimal:plan.decimal,dateOrder:plan.dateOrder,matchNames:plan.matchNames,...saved});
     }catch(err){if(id===revision) $("error").textContent=err.message;}
   };
   $("save").onclick=()=>save(JSON.stringify(readPlan(),null,2),"mapping.json");

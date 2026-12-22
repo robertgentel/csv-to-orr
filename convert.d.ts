@@ -19,6 +19,10 @@ export interface Diagnostic {
   column?: string;
   field?: Field;
   value?: string;
+  /** Why a cell was refused, such as "not-a-place". */
+  reason?: string;
+  /** Other facts the message mentions. Translate from code, reason, value and these. */
+  values?: {count?: number; status?: string; racer?: string};
   race?: string;
   class?: string;
   heat?: string;
@@ -47,6 +51,8 @@ export interface ImportPlan {
   rounds?: {columns: string[]; value: "position" | "points" | "time" | "laps" | null};
   /** Whether lap rows give each lap's own time or the time since the start. */
   lapTimes?: "lap" | "elapsed";
+  /** For heat or lap rows without a racer ID or number: is one name one racer? null asks a person. */
+  matchNames?: boolean | null;
   /** Columns to store as printed, without interpretation. */
   keep?: string[];
 }

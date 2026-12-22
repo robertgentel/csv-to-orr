@@ -33,7 +33,10 @@ for (const name of readdirSync("fixtures").filter(name => name !== "expected.jso
   const table = tables.at(-1), result = table && previewImport(table,suggestPlan(table));
   const problems = [...diagnostics,...result?.diagnostics ?? []].filter(row => row.severity !== "info")
     .map(({severity,code,line,column}) => [severity,code,line && "line " + line,column].filter(Boolean).join(" "));
-  const actual = {encoding,problems,results:lines(result?.races ?? [])};
+  // Record the question about names, then answer it to see the results.
+  const settled = result?.diagnostics.some(row => row.code === "choose-same-racer") ?
+    previewImport(table,{...suggestPlan(table),matchNames:true}) : result;
+  const actual = {encoding,problems,results:lines(settled?.races ?? [])};
   if (process.env.UPDATE_FIXTURES) {
     expected[name] = actual;
     writeFileSync("fixtures/expected.json",JSON.stringify(expected,null,2) + "\n");
@@ -61,7 +64,7 @@ test("every problem is reported with its line, column and value",() => {
 });
 
 test("each result can be traced to its rows",() => {
-  const {sources} = preview("Title line\nPilot,Heat,Lap,Lap time\nAda,A,1,20\nAda,A,2,21\nBo,A,1,22\n");
+  const {sources} = preview("Title line\nPilot,Heat,Lap,Lap time\nAda,A,1,20\nAda,A,2,21\nBo,A,1,22\n",{matchNames:true});
   assert.deepEqual(sources.map(({participant,heat,lines}) => [participant,heat,lines]),[["p1","A",[3,4]],["p2","A",[5]]]);
 });
 
@@ -105,15 +108,46 @@ test("nothing disappears without a word",() => {
   assert.deepEqual(file.skipped.map(({line,reason}) => [line,reason]),[[1,"before-headings"],[5,"total"]]);
 });
 
+test("racers are never joined because they share a name",() => {
+  const heats = "Heat,Name,Pos\n1,Sam Reed,1\n2,Sam Reed,1\n";
+  const asked = preview(heats);
+  assert.deepEqual(codes(asked,"error"),["choose-same-racer"]);
+  assert.deepEqual(asked.races,[]);
+  assert.equal(suggestPlan(readTables(heats).tables[0]).matchNames,null);
+  assert.equal(preview(heats,{matchNames:false}).races[0].participants.length,2);
+  assert.equal(preview(heats,{matchNames:true}).races[0].participants.length,1);
+  // Even then a name never links two races.
+  const races = preview("Date,Heat,Name,Pos\n2026-04-12,1,Sam Reed,1\n2026-04-12,2,Sam Reed,1\n2026-04-13,1,Sam Reed,1\n",{matchNames:true}).races;
+  assert.ok(races.length === 2 && races.every(race => race.participants.every(person => person.ref === undefined)));
+  // Two rows in one table are two racers, whatever the names say.
+  assert.equal(preview("Pos,Name\n1,Sam Reed\n2,Sam Reed\n").races[0].participants.length,2);
+  const strict = readCSV("Pos,Name\n1,Sam Reed\n2,Sam Reed\n");
+  assert.equal(convert(strict).races[0].participants.length,2);
+  // An ID or a number settles it without asking.
+  for (const text of ["Heat,Racer ID,Name,Pos\n1,7,Sam,1\n2,7,Sam,1\n","Heat,No,Name,Pos\n1,7,Sam,1\n2,7,Sam,1\n"])
+    assert.equal(preview(text).races[0].participants.length,1);
+  assert.equal(preview("Heat,No,Name,Pos\n1,7,Sam,1\n2,8,Sam,1\n").races[0].participants.length,2);
+  assert.deepEqual(codes(preview("Heat,Name,Pos\n1,Ada,1\n2,Bo,1\n"),"error"),[]);
+});
+
+test("a message can be rebuilt in another language from its parts",() => {
+  const {diagnostics} = preview("Name,Pos,Laps,Shoe\nAda,first,3,41\nBo,WD,x,\n");
+  const parts = code => diagnostics.filter(row => row.code === code).map(({reason,value,values}) => ({reason,value,values}));
+  assert.deepEqual(parts("bad-position"),[{reason:"not-a-place",value:"first",values:undefined}]);
+  assert.deepEqual(parts("bad-laps"),[{reason:"not-a-number",value:"x",values:undefined}]);
+  assert.deepEqual(parts("near-status"),[{reason:undefined,value:"WD",values:{status:"nc"}}]);
+  assert.deepEqual(parts("unmatched-column"),[{reason:undefined,value:undefined,values:{count:1}}]);
+});
+
 test("teams, numbers and heats keep their identity",() => {
   const [race] = preview("Pos,No,Team,Members\n1,007,Night Owls,Ada / Bo\n2,7,Day Crew,Cy\n").races;
   assert.deepEqual(race.participants,[
     {id:"p1",name:"Night Owls",number:"007",type:"team",members:["p1-m1","p1-m2"]},{id:"p1-m1",name:"Ada"},{id:"p1-m2",name:"Bo"},
     {id:"p2",name:"Day Crew",number:"7",type:"team",members:["p2-m1"]},{id:"p2-m1",name:"Cy"}].sort((a,b) => race.participants.findIndex(p => p.id === a.id) - race.participants.findIndex(p => p.id === b.id)));
-  const heats = preview("Heat,Name,Pos\n1,Ada,1\n1,Bo,2\n2,Ada,2\n2,Bo,1\n").races[0];
+  const heats = preview("Heat,Name,Pos\n1,Ada,1\n1,Bo,2\n2,Ada,2\n2,Bo,1\n",{matchNames:true}).races[0];
   assert.equal(heats.participants.length,2);
   assert.deepEqual(heats.classifications,[]);
-  assert.deepEqual(codes(preview("Heat,Name,Pos\n1,Ada,1\n1,Ada,2\n"),"error"),["repeated-racer"]);
+  assert.deepEqual(codes(preview("Heat,Name,Pos\n1,Ada,1\n1,Ada,2\n",{matchNames:true}),"error"),["repeated-racer"]);
 });
 
 test("printed values read the same way everywhere",() => {
