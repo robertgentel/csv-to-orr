@@ -11,9 +11,9 @@ try {
     encoding:{type:"string"},table:{type:"string"},check:{type:"boolean"},"match-names":{type:"boolean"},help:{type:"boolean",short:"h"}
   }});
   if(values.help || !positionals.length) {
-    console.log("csv-to-orr FILE.csv [MORE.csv ...] [-o PATH] [--mode auto|race|season] [--orr-version 0.7|0.6|0.5] [--preset FILE] [--save-preset FILE] [--series NAME] [--sport SPORT] [--encoding NAME] [--table NUMBER] [--match-names] [--check]");
+    console.log("csv-to-orr FILE.csv [MORE.csv ...] [-o PATH] [--mode auto|race|season] [--orr-version 0.11|0.7|0.6|0.5] [--preset FILE] [--save-preset FILE] [--series NAME] [--sport SPORT] [--encoding NAME] [--table NUMBER] [--match-names] [--check]");
     console.log("--check reports problems without writing a file. Problems name the line and column.");
-    console.log("Defaults to ORR "+defaultOrrVersion+". Use --orr-version 0.6 or 0.5 for older readers.");
+    console.log("Defaults to ORR "+defaultOrrVersion+". Use --orr-version 0.11 for the latest format, or 0.6 or 0.5 for older readers.");
     if(!values.help) process.exitCode=1;
   } else {
     const preset=values.preset ? JSON.parse(decodeUTF8(await readFile(values.preset))) : undefined;
