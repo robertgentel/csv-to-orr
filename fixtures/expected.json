@@ -60,7 +60,9 @@
   },
   "elapsed-laps.csv": {
     "encoding": "utf-8",
-    "problems": [],
+    "problems": [
+      "error choose-same-racer Driver"
+    ],
     "results": [
       "race heat:- Ada Quill {\"laps\":[21.1,20.9,21.3]}",
       "race heat:- Bo Fenn {\"laps\":[{\"lap\":1,\"time\":22},{\"lap\":3,\"time\":44.5}]}"
@@ -118,7 +120,9 @@
   },
   "heatrows-noid.csv": {
     "encoding": "utf-8",
-    "problems": [],
+    "problems": [
+      "error choose-same-racer Name"
+    ],
     "results": [
       "race heat:1 Ada Quill {\"position\":1,\"lap_count\":10}",
       "race heat:1 Bo Fenn {\"position\":2,\"lap_count\":9}",
@@ -175,7 +179,9 @@
   },
   "laprows-noid.csv": {
     "encoding": "utf-8",
-    "problems": [],
+    "problems": [
+      "error choose-same-racer Pilot"
+    ],
     "results": [
       "race heat:- Ada Quill {\"laps\":[21.1,20.9]}",
       "race heat:- Bo Fenn {\"laps\":[22]}"

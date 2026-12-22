@@ -8,10 +8,10 @@ try {
   const {values,positionals}=parseArgs({allowPositionals:true,options:{
     output:{type:"string",short:"o"},preset:{type:"string"}, "save-preset":{type:"string"},
     sport:{type:"string"},series:{type:"string"},mode:{type:"string"},"orr-version":{type:"string"},
-    encoding:{type:"string"},table:{type:"string"},check:{type:"boolean"},help:{type:"boolean",short:"h"}
+    encoding:{type:"string"},table:{type:"string"},check:{type:"boolean"},"match-names":{type:"boolean"},help:{type:"boolean",short:"h"}
   }});
   if(values.help || !positionals.length) {
-    console.log("csv-to-orr FILE.csv [MORE.csv ...] [-o PATH] [--mode auto|race|season] [--orr-version 0.7|0.6|0.5] [--preset FILE] [--save-preset FILE] [--series NAME] [--sport SPORT] [--encoding NAME] [--table NUMBER] [--check]");
+    console.log("csv-to-orr FILE.csv [MORE.csv ...] [-o PATH] [--mode auto|race|season] [--orr-version 0.7|0.6|0.5] [--preset FILE] [--save-preset FILE] [--series NAME] [--sport SPORT] [--encoding NAME] [--table NUMBER] [--match-names] [--check]");
     console.log("--check reports problems without writing a file. Problems name the line and column.");
     console.log("Defaults to ORR "+defaultOrrVersion+". Use --orr-version 0.6 or 0.5 for older readers.");
     if(!values.help) process.exitCode=1;
@@ -29,7 +29,8 @@ try {
     // Presets saved before 0.6 hold just the columns.
     const suggested=chosen && suggestPlan(chosen);
     const plan=preset===undefined ? suggested :
-      {decimal:suggested?.decimal,dateOrder:suggested?.dateOrder,...(preset?.columns ? preset : {columns:preset})};
+      {decimal:suggested?.decimal,dateOrder:suggested?.dateOrder,matchNames:suggested?.matchNames,...(preset?.columns ? preset : {columns:preset})};
+    if(plan && values["match-names"]) plan.matchNames=true;
     const result=previewImport(tables.filter(Boolean),plan,{series:values.series,sport:values.sport,orrVersion:version});
     const problems=[...opened.flatMap(item=>item.diagnostics),...result.diagnostics];
     for(const {severity,message,file,line,column,value} of problems) if(severity!=="info" || values.check)
