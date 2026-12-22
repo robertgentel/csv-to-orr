@@ -104,9 +104,10 @@ A plan holds `columns` (a heading for each of the [`fields`](convert.d.ts)), `de
 stable `code`, an English `message`, and where they apply a `file`, `line`, `column`, `field` and `value`. To translate
 a message, use the `code` with `reason`, which names why a cell was refused, and `values`, which holds any count, status or racer it mentions.
 
-50,000 rows take about two seconds, so run a large import in a worker. Validation uses Ajv, which builds
-code at run time. A page with a content security policy needs `unsafe-eval` for it, or can run the import
-in a worker or process without that policy.
+50,000 rows take about two seconds, so run a large import in a worker. Validation builds code at run
+time, so a page with a strict content security policy needs `unsafe-eval` for it. To avoid that, bundle the
+JavaScript API yourself and alias `open-race-record/data` to `open-race-record/data/precompiled`. The bundle is
+about 160 KB larger compressed.
 
 ### Strict conversion
 
@@ -142,7 +143,7 @@ By default the element offers downloads. Set `action-label` to add a button that
 
 ## Format compatibility
 
-All exports default to **ORR 0.7**. For older readers, choose **0.6 (legacy)** or **0.5 (legacy)** under **ORR version**, pass `--orr-version 0.6` or `--orr-version 0.5` on the command line, or set `orrVersion: "0.6"` in the options of `previewImport` or `convert`.
+All exports default to **ORR 0.7**, which every reader from 0.7 on accepts. For the latest format choose **0.11**, once every program that reads the files supports it. For older readers, choose **0.6 (legacy)** or **0.5 (legacy)** under **ORR version**, pass `--orr-version 0.11`, `0.6` or `0.5` on the command line, or set `orrVersion: "0.6"` in the options of `previewImport` or `convert`.
 
 Season ZIPs support up to 4,094 races. Both the compressed and expanded archive must fit within 64 MiB.
 

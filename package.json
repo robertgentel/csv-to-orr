@@ -13,7 +13,7 @@
     "build": "node build.js"
   },
   "dependencies": {
-    "open-race-record": "0.7.0",
+    "open-race-record": "0.11.0",
     "papaparse": "5.7.1"
   },
   "devDependencies": {

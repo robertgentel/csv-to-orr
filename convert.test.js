@@ -107,6 +107,8 @@ test("default 0.7 and explicit 0.6 and 0.5 seasons preserve all race links and r
   const oldest=convert(csv,csv.mapping,{orrVersion:"0.5"});
   assert.deepEqual(current,convert(csv,csv.mapping,{orrVersion:"0.7"}));
   assert.throws(()=>convert(csv,csv.mapping,{orrVersion:"9.9"}), /Choose ORR/);
+  const latest=await orr.readSeason((await downloadData(convert(csv,csv.mapping,{orrVersion:"0.11"}))).data);
+  assert.ok([latest.season,...latest.races].every(doc=>doc.orr==="0.11" && orr.validate(doc).valid));
   const [a,b,c]=await Promise.all([current,legacy,oldest].map(async result=>
     orr.readSeason((await downloadData(result)).data)));
   assert.equal(a.season.orr,"0.7");

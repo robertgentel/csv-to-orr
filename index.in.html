@@ -57,7 +57,7 @@ footer p{font-weight:400}
 <p>Use Node.js 22.12 or newer. For this example, download the Kart League CSV above and run these commands in the same folder.</p>
 <pre>npm install csv-to-orr
 npx csv-to-orr kart-league.csv --series "Fictional Kart League" --sport karting -o season.orr.zip</pre>
-<p>Use identical headers across files. For custom columns, save a preset in the converter and pass <code>--preset mapping.json</code>. Exports default to ORR 0.7. For older readers, pass <code>--orr-version 0.6</code> or <code>--orr-version 0.5</code>.</p></details>
+<p>Use identical headers across files. For custom columns, save a preset in the converter and pass <code>--preset mapping.json</code>. Exports default to ORR 0.7. For the latest format, pass <code>--orr-version 0.11</code>. For older readers, pass <code>--orr-version 0.6</code> or <code>--orr-version 0.5</code>.</p></details>
 <details><summary>Use the JavaScript API</summary>
 <pre>import { readTables, suggestPlan, previewImport, downloadData } from "csv-to-orr";
 import { readFile, writeFile } from "node:fs/promises";

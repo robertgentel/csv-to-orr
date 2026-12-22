@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Export [ORR 0.11](README.md#format-compatibility) on request from the converter, command line and JavaScript API. The default stays ORR 0.7.
+- Uses Open Race Record 0.11.0 for validation and the preview, with its viewer fixes.
+- Explains how to bundle the API for [a page without `unsafe-eval`](README.md#javascript).
+
 ## 0.6.0
 
 - Read exports from timing programs and spreadsheets. The [table of what it reads](README.md#what-it-reads) covers
